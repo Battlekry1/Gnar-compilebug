@@ -1,0 +1,47 @@
+{
+  "RootObject": {
+    "__guid": "e9e66b1f-de00-42ff-9e8a-9c744e38549a",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "MapTest",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Sandbox.MapInstance",
+        "__guid": "610e083f-44a1-44c9-b5d2-e435a3210f01",
+        "__enabled": true,
+        "Flags": 0,
+        "__version": 1,
+        "EnableCollision": true,
+        "MapName": "facepunch.flatgrass",
+        "NoOrigin": false,
+        "OnComponentDestroy": null,
+        "OnComponentDisabled": null,
+        "OnComponentEnabled": null,
+        "OnComponentFixedUpdate": null,
+        "OnComponentStart": null,
+        "OnComponentUpdate": null,
+        "OnMapLoaded": null,
+        "OnMapUnloaded": null,
+        "UseMapFromLaunch": false
+      }
+    ],
+    "Children": []
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}

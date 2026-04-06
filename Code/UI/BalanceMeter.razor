@@ -1,0 +1,179 @@
+@using System;
+@using Sandbox;
+@using Sandbox.UI;
+@inherits PanelComponent
+@namespace Gnar
+
+<root>
+	<div class="bm-wrap @(IsActive ? "bm-visible" : "") @(IsManual ? "bm-vertical" : "")">
+
+		@* ── Zone track ────────────────────────────────────────────────────── *@
+		<div class="bm-track">
+			<div class="bm-zone bm-danger-l"></div>
+			<div class="bm-zone bm-warn-l"></div>
+			<div class="bm-zone bm-safe"></div>
+			<div class="bm-zone bm-warn-r"></div>
+			<div class="bm-zone bm-danger-r"></div>
+		</div>
+
+		@* ── Needle ────────────────────────────────────────────────────────── *@
+		<div class="bm-needle-wrap">
+			<div class="bm-needle" style="left: @NeedleLeftStyle;"></div>
+		</div>
+
+		@* ── Centre pip ────────────────────────────────────────────────────── *@
+		<div class="bm-pip"></div>
+
+		@* ── Grind time label (tuning aid) ─────────────────────────────────── *@
+		<div class="bm-label">@MeterLabel</div>
+
+	</div>
+</root>
+
+@code {
+	/// <summary>Set by BalanceMeterHud.cs on creation.</summary>
+	public SkaterController Controller { get; set; }
+
+	bool IsActive => Controller?.CurrentState == SkaterState.Grind
+	             || Controller?.CurrentState == SkaterState.Manual;
+
+	bool IsManual => Controller?.CurrentState == SkaterState.Manual;
+
+	string MeterLabel
+	{
+		get
+		{
+			if ( Controller?.CurrentState == SkaterState.Manual )
+				return Controller.IsNoseManual ? "NOSE MANUAL" : "MANUAL";
+			return "BALANCE";
+		}
+	}
+
+	/// <summary>
+	/// Maps GrindLeanNormalized [-1..1] to a CSS left percentage [2%..98%]
+	/// so the needle never clips outside the track border.
+	/// </summary>
+	string NeedleLeftStyle
+	{
+		get
+		{
+			float normalized = Controller?.CurrentState == SkaterState.Manual
+				? Controller?.ManualLeanNormalized ?? 0f
+				: Controller?.GrindLeanNormalized ?? 0f;
+			float pct        = (normalized + 1f) * 0.5f;              // 0..1
+			pct              = MathF.Max( 0.02f, MathF.Min( 0.98f, pct ) );
+			return $"{pct * 100f:F2}%";
+		}
+	}
+
+	protected override int BuildHash()
+	{
+		// Re-render whenever lean or state changes.
+		float lean = Controller?.CurrentState == SkaterState.Manual
+			? Controller?.ManualLeanNormalized ?? 0f
+			: Controller?.GrindLeanNormalized ?? 0f;
+		return HashCode.Combine(
+			(int)(lean * 1000f),
+			(int)(Controller?.CurrentState ?? 0),
+			Controller?.IsNoseManual ?? false
+		);
+	}
+}
+
+<style>
+	/* ── Outer wrapper ───────────────────────────────────────────────────────── */
+	/* Positioned top-center so it's visible while playing without looking away.  */
+	.bm-wrap {
+		position: absolute;
+		top: 40px;
+		left: 50%;
+		transform: translateX( -50% );
+		width: 600px;
+
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0px;
+
+		/* Hidden by default; toggled by .bm-visible */
+		opacity: 0;
+		transition-duration: 0.2s;
+	}
+
+	.bm-wrap.bm-visible {
+		opacity: 1;
+	}
+
+	/* ── Vertical orientation for Manual balance ─────────────────────────────── */
+	/* Left side of screen, vertically centred, rotated 90° so the needle moves  */
+	/* up/down. CSS math: translateX(-240px) shifts element so its center lands   */
+	/* at ~60px from the left edge after rotation around transform-origin.        */
+	.bm-wrap.bm-vertical {
+		left: 0px;
+		top: 50%;
+		transform: translateX( -240px ) translateY( -50% ) rotate( 90deg );
+		transform-origin: center;
+	}
+
+	/* ── Zone track ──────────────────────────────────────────────────────────── */
+	.bm-track {
+		width: 100%;
+		height: 36px;
+		border-radius: 18px;
+		overflow: hidden;
+		display: flex;
+		flex-direction: row;
+		border: 3px solid rgba(255,255,255,0.4);
+	}
+
+	.bm-zone { flex: 1; }
+
+	/* Red / Blue / Green / Blue / Red  — zone proportions mirror real THUG */
+	.bm-danger-l { flex: 1.5; background-color: rgba( 210, 40,  40,  0.88 ); }
+	.bm-warn-l   { flex: 1.8; background-color: rgba(  40, 90,  210, 0.88 ); }
+	.bm-safe     { flex: 3.4; background-color: rgba(  40, 175, 60,  0.88 ); }
+	.bm-warn-r   { flex: 1.8; background-color: rgba(  40, 90,  210, 0.88 ); }
+	.bm-danger-r { flex: 1.5; background-color: rgba( 210, 40,  40,  0.88 ); }
+
+	/* ── Needle wrapper (overlaps the track absolutely) ─────────────────────── */
+	.bm-needle-wrap {
+		position: absolute;
+		top: 0px;
+		left: 0px;
+		width: 100%;
+		height: 36px;
+	}
+
+	.bm-needle {
+		position: absolute;
+		top: -8px;
+		width: 6px;
+		height: 52px;
+		background-color: rgba( 255, 255, 255, 0.95 );
+		border-radius: 3px;
+		transform: translateX( -50% );
+		box-shadow: 0px 0px 8px rgba( 0, 0, 0, 0.8 );
+	}
+
+	/* ── Centre pip — subtle target marker ──────────────────────────────────── */
+	.bm-pip {
+		position: absolute;
+		top: 39px;
+		left: 50%;
+		transform: translateX( -50% );
+		width: 8px;
+		height: 8px;
+		border-radius: 4px;
+		background-color: rgba( 255, 255, 255, 0.5 );
+	}
+
+	/* ── BALANCE label ───────────────────────────────────────────────────────── */
+	.bm-label {
+		font-size: 14px;
+		letter-spacing: 4px;
+		color: rgba( 255, 255, 255, 0.7 );
+		margin-top: 14px;
+		text-align: center;
+		font-family: "Roboto Mono";
+	}
+</style>
