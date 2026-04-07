@@ -79,6 +79,8 @@ public partial class SkaterController : Component
         public void OnEnter( SkaterController ctx )
         {
             _exitedViaBail = false;
+            ctx.Audio?.StopRolling();
+            ctx.Audio?.PlayGrindStart();
 
             // ── Same-rail vs. fresh-rail ──────────────────────────────────────────
             // THUG: SetUp() compares mOldRailNode; same rail = harder, fresh = easier.
@@ -139,6 +141,7 @@ public partial class SkaterController : Component
         // ── PHASE 4: CONDITIONAL EXIT ─────────────────────────────────────────────
         public void OnExit( SkaterController ctx )
         {
+            ctx.Audio?.StopGrinding();
             ctx._activeRail = null;
             ctx._cameFromGrind = true; // tells AirState to gate spin until stick is released
             ctx._grindSnapCooldown = 0.3f; // prevent immediate re-snap while Grind is still held
@@ -162,6 +165,7 @@ public partial class SkaterController : Component
             if ( Input.Pressed( "Jump" ) )
             {
                 ctx.velocity += Vector3.Up * ctx.JumpForce;
+                ctx.Audio?.PlayGrindOllie();
                 ctx.SetState( SkaterState.Air );
                 return;
             }
@@ -288,6 +292,9 @@ public partial class SkaterController : Component
             // ── 6. RE-SNAP ────────────────────────────────────────────────────────
             Vector3 nearestPoint = ctx._activeRail.GetNearestPoint( ctx.GameObject.WorldPosition );
             ctx.GameObject.WorldPosition = nearestPoint + Vector3.Up * ctx.grindSnapHeight;
+
+            // ── GRIND LOOP AUDIO ──────────────────────────────────────────────────
+            ctx.Audio?.UpdateGrinding( speed );
 
             // ── 7. SPEED BAIL ─────────────────────────────────────────────────────
             if ( speed < ctx.GrindMinSpeed )

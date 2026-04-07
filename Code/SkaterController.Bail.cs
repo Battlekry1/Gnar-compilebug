@@ -14,9 +14,13 @@ public partial class SkaterController
 		public void OnEnter( SkaterController ctx )
 		{
 			_timer = 0f;
+			ctx._bailVisualPitch = 0f;   // Always start the topple from upright
 			ctx.isRolling        = false;
 			ctx.currentCoyoteTime = 0f; // Block coyote-jump escape from bail
 			ctx.Flags.Set( SkaterFlag.Bailing );
+			ctx.Audio?.StopRolling();
+			ctx.Audio?.StopGrinding();
+			ctx.Audio?.PlayBail();
 		}
 
 		public void OnExit( SkaterController ctx )

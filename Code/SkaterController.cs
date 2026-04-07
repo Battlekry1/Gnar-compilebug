@@ -73,7 +73,7 @@ public sealed partial class SkaterController : Component
 	[Property] public float ManualBasePitch { get; set; } = 15f;        // Base wheelie offset in degrees (nose up for manual, nose down for nose manual)
 
 	// Bail properties
-	[Property] public float BailFriction { get; set; } = 900f;           // Deceleration force per second while bailing
+	[Property] public float BailFriction { get; set; } = 150f;           // Deceleration force per second while bailing
 	[Property] public float BailDuration { get; set; } = 2.0f;           // Seconds before skater recovers
 	[Property] public float BailAlignmentThreshold { get; set; } = 0.7f; // cos(45°) — below this dot product = crooked landing
 
@@ -82,6 +82,9 @@ public sealed partial class SkaterController : Component
 
 	// Board rig — child of Skater, parent of the board mesh; rotated independently for tricks (kickflips, etc.)
 	[Property] public GameObject BoardRig { get; set; }
+
+	// Audio mixer — handles all sound playback so physics code stays clean.
+	[Property] public SkaterAudio Audio { get; set; }
 
 	// Public accessor for velocity (used by camera)
 	public Vector3 Velocity => velocity;
@@ -137,6 +140,17 @@ public sealed partial class SkaterController : Component
 
 	// Bail visual — drives the forward-flop pitch animation
 	private float _bailVisualPitch = 0f;
+
+	// Board trick spin — roll for flips, yaw for shuv-its
+	private float _currentBoardRoll = 0f;
+	private float _targetBoardRoll = 0f;
+	private float _currentBoardYaw = 0f;
+	private float _targetBoardYaw = 0f;
+
+	// Air spin input delay — prevents quick taps from rotating the skater
+	private float _airSteerTimer = 0f;
+	[Property] public float AirSpinDelay { get; set; } = 0.15f;    // Seconds stick must be held before air spin begins
+	[Property] public float FlipTrickSpeed { get; set; } = 12f;    // How fast board lerps to target rotation (higher = snappier)
 
 	// Track last surface angle to prevent bad air leveling on steep ramps
 	private float lastSurfaceAngle = 0f;
@@ -266,6 +280,17 @@ public sealed partial class SkaterController : Component
 		bool jumpPressed = Input.Down( "Jump" );
 		shouldJump = false;
 
+		// Block all player input during bail — no ollie/push escape.
+		if ( CurrentState == SkaterState.Bail )
+		{
+			steer = 0f;
+			pushForward = false;
+			brake = false;
+			jumpPressed = false;
+			jumpReady = false;   // Kill any charge built up before bail started
+			shouldJump = false;  // Belt-and-suspenders: never let a jump fire from bail
+		}
+
 		if ( jumpPressed )
 		{
 			jumpReady = true;
@@ -317,12 +342,13 @@ public sealed partial class SkaterController : Component
 		{
 			float switchYaw = isSwitch ? 180f : 0f;
 			if ( CurrentState == SkaterState.Bail )
-			{
-				// Flop the model forward — pitch from 0° → 90° over ~0.4 seconds
-				_bailVisualPitch = MathF.Min( _bailVisualPitch + Time.Delta * 225f, 90f );
-				SkaterVisualModel.WorldRotation = realRotation * Rotation.FromPitch( _bailVisualPitch ) * Rotation.FromYaw( 90f );
-				if ( BoardRig != null ) BoardRig.LocalRotation = Rotation.Identity;
-			}
+{
+    // Flop the model forward — pitch from 0° → 90° over ~0.4 seconds.
+    // WorldRotation overrides the entire hierarchy — nothing can fight it.
+    _bailVisualPitch = MathF.Min( _bailVisualPitch + Time.Delta * 225f, 90f );
+    SkaterVisualModel.WorldRotation = realRotation * Rotation.FromPitch( _bailVisualPitch ) * Rotation.FromYaw( 90f );
+    if ( BoardRig != null ) BoardRig.LocalRotation = Rotation.FromRoll( 180f );
+}
 			else if ( CurrentState == SkaterState.Grind )
 			{
 				// Grind lean — roll (side-to-side tilt)
@@ -340,12 +366,12 @@ public sealed partial class SkaterController : Component
 				// Positive pitch = nose down (s&box bail convention).
 				// Regular manual: nose up = negative base. Nose manual: nose down = positive base.
 				_bailVisualPitch = 0f;
-				float basePitch = _isNoseManual ? ManualBasePitch : -ManualBasePitch;
+				float basePitch = _isNoseManual ? -ManualBasePitch : ManualBasePitch;
 				float leanPitch = basePitch + ManualLeanNormalized * LeanVisualAngle;
 				if ( BoardRig != null )
-					BoardRig.LocalRotation = Rotation.FromPitch( leanPitch );
+					BoardRig.LocalRotation = Rotation.FromRoll( leanPitch );
 				SkaterVisualModel.WorldRotation = realRotation
-					* Rotation.FromPitch( leanPitch * 0.3f )
+					* Rotation.FromRoll( leanPitch * 0.3f )
 					* Rotation.FromYaw( switchYaw + 90f );
 			}
 			else if ( !isGrounded )
@@ -353,11 +379,20 @@ public sealed partial class SkaterController : Component
 				_bailVisualPitch = 0f;
 				// switchYaw offsets the spin origin so a jump from switch starts visually correct
 				SkaterVisualModel.WorldRotation = realRotation * Rotation.FromYaw( accumulatedAirSpin + switchYaw + 90f );
-				if ( BoardRig != null ) BoardRig.LocalRotation = Rotation.Identity;
+				_currentBoardRoll = _currentBoardRoll.LerpTo( _targetBoardRoll, Time.Delta * FlipTrickSpeed );
+				_currentBoardYaw = _currentBoardYaw.LerpTo( _targetBoardYaw, Time.Delta * FlipTrickSpeed );
+				if ( BoardRig != null )
+				{
+					BoardRig.LocalRotation = Rotation.FromYaw( _currentBoardYaw ) * Rotation.FromPitch( _currentBoardRoll );
+				}
 			}
 			else
 			{
 				_bailVisualPitch = 0f;
+				_currentBoardRoll = 0f;
+				_targetBoardRoll = 0f;
+				_currentBoardYaw = 0f;
+				_targetBoardYaw = 0f;
 				SkaterVisualModel.WorldRotation = realRotation * Rotation.FromYaw( switchYaw + 90f );
 				if ( BoardRig != null ) BoardRig.LocalRotation = Rotation.Identity;
 			}
@@ -410,6 +445,7 @@ else if ( !onVert && lastSurfaceAngle < 30f )
 
 	bool CanJump()
 	{
+		if ( CurrentState == SkaterState.Bail ) return false;
 		if ( isGrounded ) return true;
 		if ( CurrentState == SkaterState.Manual ) return true; // Manual is grounded — ollie always allowed
 		if ( currentCoyoteTime > 0f && !hasJumped ) return true;

@@ -44,7 +44,7 @@
 		get
 		{
 			if ( Controller?.CurrentState == SkaterState.Manual )
-				return Controller.IsNoseManual ? "NOSE MANUAL" : "MANUAL";
+				return Controller.IsNoseManual ? "MANUAL" : "NOSE MANUAL";
 			return "BALANCE";
 		}
 	}

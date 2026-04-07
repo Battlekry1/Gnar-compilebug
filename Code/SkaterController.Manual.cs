@@ -123,10 +123,9 @@ public partial class SkaterController
 			ctx._manualLean += ctx._manualLeanDir * instability * k;
 
 			// ── 5. BALANCE INPUT (Forward/Backward axis) ──────────────────────────
-			// Manual: Backward counters negative lean, Forward counters positive lean.
-			// Nose Manual: axes are flipped.
-			bool buttonADown = ctx._isNoseManual ? ctx.pushForward : ctx.brake;
-			bool buttonBDown = ctx._isNoseManual ? ctx.brake : ctx.pushForward;
+			// Both regular and nose manual use the same forward/backward mapping.
+			bool buttonADown = ctx.brake;
+			bool buttonBDown = ctx.pushForward;
 
 			if ( !buttonADown && !buttonBDown )
 				ctx._balanceReleased = true;
@@ -135,19 +134,19 @@ public partial class SkaterController
 
 			if ( buttonADown && ctx._balanceReleased )
 			{
-				bool  wrongDir = ctx._manualLean < 0f;
-				float mult     = (wrongDir && inSafePeriod)
-					? MathF.Max( 0f, MathF.Min( 1f, ctx._balanceSafeTimer / ctx.BalanceSafePeriod ) )
-					: 1f;
-				ctx._manualLeanDir -= ctx.LeanAcceleration * mult * k;
-			}
-			else if ( buttonBDown && ctx._balanceReleased )
-			{
 				bool  wrongDir = ctx._manualLean > 0f;
 				float mult     = (wrongDir && inSafePeriod)
 					? MathF.Max( 0f, MathF.Min( 1f, ctx._balanceSafeTimer / ctx.BalanceSafePeriod ) )
 					: 1f;
 				ctx._manualLeanDir += ctx.LeanAcceleration * mult * k;
+			}
+			else if ( buttonBDown && ctx._balanceReleased )
+			{
+				bool  wrongDir = ctx._manualLean < 0f;
+				float mult     = (wrongDir && inSafePeriod)
+					? MathF.Max( 0f, MathF.Min( 1f, ctx._balanceSafeTimer / ctx.BalanceSafePeriod ) )
+					: 1f;
+				ctx._manualLeanDir -= ctx.LeanAcceleration * mult * k;
 			}
 			else
 			{

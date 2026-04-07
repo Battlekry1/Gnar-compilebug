@@ -157,6 +157,7 @@ public partial class SkaterController
 			// time any post-move guard runs, the evidence of the upward blast is gone.
 			bool wasOnVert = ctx.lastSurfaceAngle > 70f;
 			float preMoveVelocityZ = ctx.velocity.z;
+			float preMoveSpeed = ctx.velocity.Length;
 
 			var helper = new SkateHelper( ctx.Scene, ctx.GameObject, ctx.GameObject.WorldPosition, ctx.velocity );
 			helper.MaxStandableAngle = 75f;
@@ -170,6 +171,16 @@ public partial class SkaterController
 			{
 				ctx.GameObject.WorldPosition = helper.Position;
 				ctx.velocity = helper.Velocity;
+			}
+
+			// ── WALL BONK ─────────────────────────────────────────────────────────────
+			// THUG-style: reflect velocity off the wall and scrub some speed.
+			// No bail — you just bonk and slide off.
+			if ( helper.HitWall && preMoveSpeed > 10f )
+			{
+				Vector3 wallNormal = helper.HitNormal;
+				Vector3 reflected = Vector3.Reflect( ctx.velocity.Normal, wallNormal ).WithZ( 0 ).Normal;
+				ctx.velocity = reflected * preMoveSpeed * 0.5f;
 			}
 
 			// ── 8b. SLERP-SAFE SIDEWAYS SCRUB ──────────────────────────────────────
@@ -258,6 +269,9 @@ public partial class SkaterController
 			ctx.groundNormal = leaveTrace.Normal;
 			ctx.lastSurfaceAngle = Vector3.GetAngle( leaveTrace.Normal, Vector3.Up );
 
+			// ── ROLLING AUDIO ────────────────────────────────────────────────────
+			ctx.Audio?.UpdateRolling( ctx.velocity.Length, true );
+
 			// Anti-sink snap
 			ctx.GameObject.WorldPosition = leaveTrace.HitPosition + leaveTrace.Normal * 1f;
 
@@ -274,6 +288,8 @@ public partial class SkaterController
 				ctx.GameObject.WorldPosition += ctx.groundNormal * 2f;
 
 				Log.Info( $"[OLLIE] strength={usedStrength:F2} | force={ctx.JumpForce * usedStrength:F0} | velZ now={ctx.velocity.z:F1} | horiz={ctx.velocity.WithZ(0).Length:F1} | speed={ctx.velocity.Length:F1}" );
+				ctx.Audio?.PlayOllie();
+				ctx.Audio?.StopRolling();
 				ctx.SetState( SkaterState.Air );
 			}
 		}

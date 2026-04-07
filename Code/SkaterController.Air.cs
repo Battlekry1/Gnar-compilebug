@@ -18,6 +18,8 @@ public partial class SkaterController
 		public void OnEnter( SkaterController ctx )
 		{
 			ctx.accumulatedAirSpin = 0f;
+			ctx.Audio?.StopRolling();
+			ctx.Audio?.StopGrinding();
 
 			// Only gate spin if we came from Grind (balance input may be held).
 			// Normal ollies from Ground get immediate spin — no delay.
@@ -121,10 +123,38 @@ public partial class SkaterController
 			ctx.velocity.z -= ctx.AirborneGravity * Time.Delta;
 
 			// ── 4. AIR SPIN ──────────────────────────────────────────────────────
-			// Unlock once stick returns to neutral; then accumulate from ctx.steer.
-			if ( ctx.steer == 0f ) _spinInputReleased = true;
-			if ( _spinInputReleased && ctx.steer != 0f )
-				ctx.accumulatedAirSpin += ctx.steer * 400f * Time.Delta;
+			// Timer counts while ANY directional input is held — so S→A/D combos don't incur extra delay.
+			bool anyDirHeld = MathF.Abs( ctx.steer ) > 0.1f || ctx.pushForward || ctx.brake;
+			if ( anyDirHeld )
+			{
+				ctx._airSteerTimer += Time.Delta;
+			}
+
+			if ( MathF.Abs( ctx.steer ) > 0.1f )
+			{
+				if ( _spinInputReleased && ctx._airSteerTimer > ctx.AirSpinDelay )
+					ctx.accumulatedAirSpin += ctx.steer * 400f * Time.Delta;
+			}
+			else
+			{
+				_spinInputReleased = true; // release gate when stick neutral
+				if ( !anyDirHeld )
+					ctx._airSteerTimer = 0f;
+			}
+
+			// ── 4b. TRICK INPUT ─────────────────────────────────────────────────
+			// Attack1 + direction selects the trick.
+			if ( Input.Pressed( "Attack1" ) )
+			{
+				if ( Input.Down( "Backward" ) )       // Pop Shuv-it
+					ctx._targetBoardYaw += 180f;
+				else if ( Input.Down( "Forward" ) )   // FS Pop Shuv-it
+					ctx._targetBoardYaw -= 180f;
+				else if ( Input.Down( "Right" ) )     // Heelflip
+					ctx._targetBoardRoll += 360f;
+				else                                   // Kickflip (Left or no direction)
+					ctx._targetBoardRoll -= 360f;
+			}
 
 			// ── 5. SKATHELPER MOVEMENT (airborne) ────────────────────────────────
 			var helper = new SkateHelper( ctx.Scene, ctx.GameObject, ctx.GameObject.WorldPosition, ctx.velocity );
@@ -270,7 +300,9 @@ public partial class SkaterController
 						ctx.groundNormal     = groundTrace.Normal;
 						ctx.lastSurfaceAngle = surfaceAngle;
 						ctx.accumulatedAirSpin = 0f;
-						Log.Warning( $"[BAIL] Sideways landing! alignDot={alignDot:F2} (threshold={ctx.BailAlignmentThreshold:F2})" );					ctx._pendingManual = false;						ctx.SetState( SkaterState.Bail );
+						Log.Warning( $"[BAIL] Sideways landing! alignDot={alignDot:F2} (threshold={ctx.BailAlignmentThreshold:F2})" );
+						ctx._pendingManual = false;
+						ctx.SetState( SkaterState.Bail );
 						return;
 					}
 				}
@@ -328,6 +360,19 @@ public partial class SkaterController
 			ctx.lastSurfaceAngle = surfaceAngle;
 
 			// If a manual combo was buffered in the air, go straight to Manual on landing.
+			ctx.Audio?.PlayLand( preImpactVelocity.z );
+
+			// ── TRICK CATCH CHECK ────────────────────────────────────────────────
+			// If either the flip or the shuv-it hasn't finished, you bail.
+			bool rollFailed = MathF.Abs( ctx._targetBoardRoll - ctx._currentBoardRoll ) > 45f;
+			bool yawFailed  = MathF.Abs( ctx._targetBoardYaw  - ctx._currentBoardYaw  ) > 45f;
+			if ( rollFailed || yawFailed )
+			{
+				ctx.Audio?.PlayBail();
+				ctx.SetState( SkaterState.Bail );
+				return;
+			}
+
 			if ( ctx._pendingManual )
 			{
 				ctx._pendingManual = false;
