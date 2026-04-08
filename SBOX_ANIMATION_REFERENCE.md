@@ -199,3 +199,81 @@ if ( renderer != null )
 ```
 
 Parameter names on the right must match what you define in the `.agram` file in s&box's Animgraph Editor.
+
+---
+
+## AnimGraph Editor — Hard-Won Facts (Gnar session, April 2026)
+
+### File format
+The animgraph file is `.vanmgrph`, stored as KV3 text. It can be read and edited manually if needed.
+The internal class is `CAnimationGraph`. All nodes live flat in `m_nodeManager.m_nodes`.
+
+### Node types confirmed working
+| Class | Purpose |
+|---|---|
+| `CSequenceAnimNode` | Plays a named animation sequence from the `.vmdl` |
+| `CStateMachineAnimNode` | State machine container — outputs one active state's pose |
+| `CLookAtAnimNode` | IK look-at on a bone chain |
+| `CRootAnimNode` | Final output — must be at the end of the chain |
+
+### Root canvas layout
+Nodes on the root canvas wire left-to-right into `CRootAnimNode`:
+```
+[CSequenceAnimNode / CStateMachineAnimNode] → [CLookAtAnimNode] → [CRootAnimNode]
+```
+
+### State Machine — critical rules
+- **The state machine canvas only creates states**, not nodes. You cannot right-click to add animation nodes inside it.
+- Animation nodes (e.g. `CSequenceAnimNode`) live on the **root canvas** and are referenced by states via `m_inputConnection`.
+- To assign an animation to a state: **drag the animation file from the Asset Browser onto the state bubble** in the state machine canvas.
+- States connect to their animation via `m_inputConnection.m_nodeID`. A null ID (`4294967295`) means no animation assigned — the state will play the bind pose.
+- `m_bIsStartState = true` marks the default entry state.
+- `m_bLoop = false` on a `CSequenceAnimNode` causes the animation to freeze on the last frame. **Always set `m_bLoop = true`** for locomotion sequences.
+
+### Transitions
+Each state has a `m_transitions` array. Each transition has:
+- `m_destState` — ID of the target state
+- `m_conditions` — array of `CParameterAnimCondition`. **Empty array = unconditional, fires immediately.**
+- `m_blendDuration` — crossfade time in seconds (0.2 is a good default)
+- `m_bReset = true` — restart the destination animation from frame 0
+
+`CParameterAnimCondition` fields:
+- `m_comparisonOp = 0` → equals
+- `m_paramID` → ID of the bool/float/int parameter
+- `m_comparisonValue.m_nType = 1` → bool; `.m_data = true/false`
+
+### LookAt node — CLookAtAnimNode
+- `m_target = "VectorParameter"` — **must be set to this, not "LookTarget"**. If set to "LookTarget" the C# `Set()` calls are completely ignored.
+- `m_param` → ID of a `CVectorAnimParameter` — the look-at world/local position
+- `m_weightParam` → ID of a `CFloatAnimParameter` — IK blend weight (0 = off, 1 = full)
+- `m_lookatChainName` — bone chain name defined in the `.vmdl` (e.g. `"LookAt"`)
+- `m_attachmentName` — attachment point on the chain tip (e.g. `"eyes"`)
+- The vector written via `Set("look_at", v)` is **local-space position relative to the model root**, not a direction vector.
+
+### Parameter types in .vanmgrph
+| Class | C# Set() type | Notes |
+|---|---|---|
+| `CFloatAnimParameter` | `float` | Has `m_fMinValue`, `m_fMaxValue`, `m_fDefaultValue` |
+| `CBoolAnimParameter` | `bool` | Has `m_bDefaultValue` |
+| `CIntAnimParameter` | `int` | |
+| `CVectorAnimParameter` | `Vector3` | Has `m_defaultValue = [x,y,z]` |
+
+Each parameter has a unique `m_id` integer. Transition conditions reference parameters by this ID, not by name.
+
+### What Set() does when a parameter doesn't exist
+Nothing. No error, no warning. The animgraph silently ignores writes to unknown parameter names. **Always confirm the parameter exists in the `.vanmgrph` file before debugging C# logic.**
+
+### 1D Blendspace
+- Blends between two animation clips along a float axis.
+- Place on the **root canvas** (not inside the state machine).
+- Set parameter to a `CFloatAnimParameter` (e.g. `crouch_amount`, 0–1).
+- Sample at 0.0 = standing clip, 1.0 = crouching clip.
+- Wire output → into whatever comes next (LookAt, Root, etc.).
+- This is the correct node for smooth float-driven blends (crouch, speed blend). Use the state machine for discrete state changes.
+
+### Animation sequence names
+Sequence names in `CSequenceAnimNode.m_sequenceName` must **exactly match** the `name` field in the model's `AnimationList` inside the `.vmdl`. Check the `.vmdl` AnimFile entries to confirm spelling.
+
+### OnUpdate vs OnPreRender
+- Write animgraph parameters in **`OnUpdate`**, not `OnPreRender`.
+- The animgraph evaluates between OnUpdate and render. Writing in OnPreRender causes a one-frame lag where the graph overwrites your values before they take effect.

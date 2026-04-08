@@ -21,10 +21,18 @@ public partial class SkaterController
 			ctx.Audio?.StopRolling();
 			ctx.Audio?.StopGrinding();
 
-			// Only gate spin if we came from Grind (balance input may be held).
-			// Normal ollies from Ground get immediate spin — no delay.
-			_spinInputReleased = !ctx._cameFromGrind;
-			ctx._cameFromGrind = false; // consume the flag
+			// Only gate spin if we came from Grind (balance input may be held)
+			// AND the player didn't jump while already holding a steer direction.
+			// A held steer + Jump press is unambiguously intentional → allow spin immediately.
+			_spinInputReleased = !ctx._cameFromGrind || ctx._grindJumpedWithSpin;
+
+			// If the player jumped out of grind while already holding steer,
+			// pre-fill the spin delay timer so spin fires on the very first frame.
+			if ( ctx._grindJumpedWithSpin )
+				ctx._airSteerTimer = ctx.AirSpinDelay + 0.01f;
+
+			ctx._cameFromGrind      = false; // consume the flag
+			ctx._grindJumpedWithSpin = false; // consume the flag
 
 			// THE GNAR LAUNCH GUARD (mirrors THUG's VERT_AIR flag decision):
 			// Steep surface going UP  → Ghost (VertAir flag).
@@ -151,9 +159,9 @@ public partial class SkaterController
 				else if ( Input.Down( "Forward" ) )   // FS Pop Shuv-it
 					ctx._targetBoardYaw -= 180f;
 				else if ( Input.Down( "Right" ) )     // Heelflip
-					ctx._targetBoardRoll += 360f;
-				else                                   // Kickflip (Left or no direction)
 					ctx._targetBoardRoll -= 360f;
+				else                                   // Kickflip (Left or no direction)
+					ctx._targetBoardRoll += 360f;
 			}
 
 			// ── 5. SKATHELPER MOVEMENT (airborne) ────────────────────────────────

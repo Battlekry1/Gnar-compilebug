@@ -45,79 +45,43 @@
     {
       "__guid": "8188a2d2-7653-493b-b7c2-40ce393f87a2",
       "__version": 2,
-      "Flags": 0,
-      "Name": "Ground",
-      "Position": "-80.41005,146.4978,-0.2363094",
-      "Rotation": "0,0,0,1",
-      "Scale": "500,500,0.5550906",
-      "Tags": "ground",
-      "Enabled": true,
-      "NetworkMode": 2,
-      "NetworkFlags": 0,
-      "NetworkOrphaned": 0,
-      "NetworkTransmit": true,
-      "OwnerTransfer": 1,
-      "Components": [
-        {
-          "__type": "Sandbox.ModelRenderer",
-          "__guid": "b37c1877-7e3d-48e0-a693-88bb982f5caf",
-          "__enabled": false,
-          "Flags": 0,
-          "BodyGroups": 18446744073709551615,
-          "CreateAttachments": false,
-          "LodOverride": null,
-          "MaterialGroup": null,
-          "MaterialOverride": null,
-          "Materials": {
-            "indexed": {
-              "0": "dev/helper/testgrid_morph.vmat"
-            }
+      "__Prefab": "prefabs/ground.prefab",
+      "__PrefabInstancePatch": {
+        "AddedObjects": [],
+        "RemovedObjects": [],
+        "PropertyOverrides": [
+          {
+            "Target": {
+              "Type": "GameObject",
+              "IdValue": "dc2cd03c-0345-49a6-b957-805dd893838a"
+            },
+            "Property": "Name",
+            "Value": "Ground"
           },
-          "Model": "models/dev/plane.vmdl",
-          "OnComponentDestroy": null,
-          "OnComponentDisabled": null,
-          "OnComponentEnabled": null,
-          "OnComponentFixedUpdate": null,
-          "OnComponentStart": null,
-          "OnComponentUpdate": null,
-          "RenderOptions": {
-            "GameLayer": true,
-            "OverlayLayer": false,
-            "BloomLayer": false,
-            "AfterUILayer": false
+          {
+            "Target": {
+              "Type": "GameObject",
+              "IdValue": "dc2cd03c-0345-49a6-b957-805dd893838a"
+            },
+            "Property": "Position",
+            "Value": "-80.41005,146.4978,-0.2363094"
           },
-          "RenderType": "Off",
-          "Tint": "1,1,1,1"
-        },
-        {
-          "__type": "Sandbox.PlaneCollider",
-          "__guid": "1f620c97-82b6-4e2c-af70-71d8f8048502",
-          "__enabled": true,
-          "Flags": 0,
-          "Center": "0,0,0",
-          "ColliderFlags": 0,
-          "Elasticity": null,
-          "Friction": null,
-          "IsTrigger": false,
-          "Normal": "0,0,1",
-          "OnComponentDestroy": null,
-          "OnComponentDisabled": null,
-          "OnComponentEnabled": null,
-          "OnComponentFixedUpdate": null,
-          "OnComponentStart": null,
-          "OnComponentUpdate": null,
-          "OnObjectTriggerEnter": null,
-          "OnObjectTriggerExit": null,
-          "OnTriggerEnter": null,
-          "OnTriggerExit": null,
-          "RollingResistance": null,
-          "Scale": "100,100",
-          "Static": true,
-          "Surface": null,
-          "SurfaceVelocity": "0,0,0"
-        }
-      ],
-      "Children": []
+          {
+            "Target": {
+              "Type": "Component",
+              "IdValue": "c9aec3d8-8489-479b-b4ac-18736ad3efb8"
+            },
+            "Property": "__enabled",
+            "Value": false
+          }
+        ],
+        "MovedObjects": []
+      },
+      "__PrefabIdToInstanceId": {
+        "dc2cd03c-0345-49a6-b957-805dd893838a": "8188a2d2-7653-493b-b7c2-40ce393f87a2",
+        "c9aec3d8-8489-479b-b4ac-18736ad3efb8": "b37c1877-7e3d-48e0-a693-88bb982f5caf",
+        "91a564fc-4b6a-4248-a198-e9dc39baf1a0": "1f620c97-82b6-4e2c-af70-71d8f8048502"
+      }
     },
     {
       "__guid": "79b3788e-6985-48c8-9664-82422a2764ce",
@@ -248,93 +212,47 @@
     {
       "__guid": "e957a1d6-1a59-415b-9990-71d291c44333",
       "__version": 2,
-      "Flags": 0,
-      "Name": "Camera Rig",
-      "Position": "-215.2222,259.8998,280.6176",
-      "Rotation": "0,0,0,1",
-      "Scale": "1,1,1",
-      "Tags": "",
-      "Enabled": true,
-      "NetworkMode": 2,
-      "NetworkFlags": 0,
-      "NetworkOrphaned": 0,
-      "NetworkTransmit": true,
-      "OwnerTransfer": 1,
-      "Components": [
-        {
-          "__type": "Gnar.SkaterCamera",
-          "__guid": "ac38edf9-2b87-474d-8801-cde0fad88735",
-          "__enabled": true,
-          "Flags": 0,
-          "CollisionRadius": 15,
-          "FollowSpeed": 5,
-          "MinCameraDistance": 15,
-          "OnComponentDestroy": null,
-          "OnComponentDisabled": null,
-          "OnComponentEnabled": null,
-          "OnComponentFixedUpdate": null,
-          "OnComponentStart": null,
-          "OnComponentUpdate": null,
-          "OrbitDistance": 15,
-          "OrbitHeight": 25,
-          "RotationSpeed": 3,
-          "SideFeelerRadius": 15,
-          "Target": {
-            "_type": "gameobject",
-            "go": "9c90cc1b-3d78-4d6e-9056-632bca2102dc"
-          }
-        }
-      ],
-      "Children": [
-        {
-          "__guid": "1212cbc7-2768-4f13-a6d8-9e3d8c14f9f3",
-          "__version": 2,
-          "Flags": 0,
-          "Name": "Main Camera",
-          "Position": "-133.4605,15.29718,58.69693",
-          "Rotation": "0,0.1305264,0,0.9914449",
-          "Scale": "1,1,1",
-          "Tags": "",
-          "Enabled": true,
-          "NetworkMode": 2,
-          "NetworkFlags": 0,
-          "NetworkOrphaned": 0,
-          "NetworkTransmit": true,
-          "OwnerTransfer": 1,
-          "Components": [
-            {
-              "__type": "Sandbox.CameraComponent",
-              "__guid": "0bcfe8da-cba2-4645-9720-551c2fced2fa",
-              "__enabled": true,
-              "Flags": 0,
-              "BackgroundColor": "0.33333,0.46275,0.52157,1",
-              "ClearFlags": "All",
-              "EnablePostProcessing": true,
-              "FieldOfView": 60,
-              "FovAxis": "Horizontal",
-              "IsMainCamera": true,
-              "OnComponentDestroy": null,
-              "OnComponentDisabled": null,
-              "OnComponentEnabled": null,
-              "OnComponentFixedUpdate": null,
-              "OnComponentStart": null,
-              "OnComponentUpdate": null,
-              "Orthographic": false,
-              "OrthographicHeight": 1204,
-              "PostProcessAnchor": null,
-              "Priority": 1,
-              "RenderExcludeTags": "",
-              "RenderTags": "",
-              "RenderTexture": null,
-              "TargetEye": "None",
-              "Viewport": "0,0,1,1",
-              "ZFar": 10000,
-              "ZNear": 10
+      "__Prefab": "prefabs/camera rig.prefab",
+      "__PrefabInstancePatch": {
+        "AddedObjects": [],
+        "RemovedObjects": [],
+        "PropertyOverrides": [
+          {
+            "Target": {
+              "Type": "GameObject",
+              "IdValue": "884d4c69-fdd6-47a9-91d6-2589958440bc"
+            },
+            "Property": "Name",
+            "Value": "Camera Rig"
+          },
+          {
+            "Target": {
+              "Type": "GameObject",
+              "IdValue": "884d4c69-fdd6-47a9-91d6-2589958440bc"
+            },
+            "Property": "Position",
+            "Value": "-215.2222,259.8998,280.6176"
+          },
+          {
+            "Target": {
+              "Type": "Component",
+              "IdValue": "96f37d39-6eca-4783-b423-729a4a9033e9"
+            },
+            "Property": "Target",
+            "Value": {
+              "_type": "gameobject",
+              "go": "9c90cc1b-3d78-4d6e-9056-632bca2102dc"
             }
-          ],
-          "Children": []
-        }
-      ]
+          }
+        ],
+        "MovedObjects": []
+      },
+      "__PrefabIdToInstanceId": {
+        "884d4c69-fdd6-47a9-91d6-2589958440bc": "e957a1d6-1a59-415b-9990-71d291c44333",
+        "96f37d39-6eca-4783-b423-729a4a9033e9": "ac38edf9-2b87-474d-8801-cde0fad88735",
+        "40b8ddc9-c928-4053-8bde-2cba52f69e7e": "1212cbc7-2768-4f13-a6d8-9e3d8c14f9f3",
+        "a0887d5c-d661-414a-a07b-4c7ea353e795": "0bcfe8da-cba2-4645-9720-551c2fced2fa"
+      }
     },
     {
       "__guid": "fe82988f-06a3-4a1e-8839-6e60f36311bf",
@@ -377,308 +295,112 @@
     {
       "__guid": "9c90cc1b-3d78-4d6e-9056-632bca2102dc",
       "__version": 2,
-      "Flags": 0,
-      "Name": "Skater",
-      "Position": "-838.572,482.3919,12.16918",
-      "Rotation": "0,0,-0.608762,-0.7933531",
-      "Scale": "0.85,0.85,0.85",
-      "Tags": "",
-      "Enabled": true,
-      "NetworkMode": 2,
-      "NetworkFlags": 0,
-      "NetworkOrphaned": 0,
-      "NetworkTransmit": true,
-      "OwnerTransfer": 1,
-      "Components": [
-        {
-          "__type": "Gnar.SkaterController",
-          "__guid": "2b4bbcce-d7ac-4046-b1ee-286b879ab263",
-          "__enabled": true,
-          "Flags": 0,
-          "Acceleration": 165,
-          "AirborneGravity": 1000,
-          "AirOutRotationSpeed": 1,
-          "AirSpinDelay": 0.09,
-          "AirSpinSpeed": 1000,
-          "Audio": {
-            "_type": "component",
-            "component_id": "6a6dc7cb-3feb-4ea3-8fbe-4d207e21b280",
-            "go": "c44cf1f3-6def-4625-8757-7bccb301db9d",
-            "component_type": "SkaterAudio"
-          },
-          "BailAlignmentThreshold": 0.7,
-          "BailDuration": 2,
-          "BailFriction": 900,
-          "BalanceSafePeriod": 0.4,
-          "BoardRig": {
-            "_type": "gameobject",
-            "go": "f96f9d2a-a112-4587-82dc-99219dcec7e2"
-          },
-          "BrakeForce": 1000,
-          "BulletTimeScale": 0.2,
-          "CheeseDecayTime": 6,
-          "CheeseInitial": 150,
-          "ComboWindow": 0.25,
-          "CoyoteTime": 0.4,
-          "CrouchAcceleration": 200,
-          "CrouchMaxSpeed": 425,
-          "FlipTrickSpeed": 8.25,
-          "FreshRailSubTime": 1,
-          "GrindMinSpeed": 30,
-          "GrindRailGravity": 400,
-          "GrindSpeedBoost": 100,
-          "InstabilityBase": 0.3,
-          "InstabilityRate": 0.06,
-          "JumpForce": 250,
-          "JumpStrengthMinimum": 1,
-          "JumpStrengthSpeed": 0.3,
-          "LandingDragRate": 5,
-          "LeanAcceleration": 20,
-          "LeanBailAngle": 1000,
-          "LeanDirRepeatMin": 20,
-          "LeanDirRepeatMult": 1.3,
-          "LeanGravity": 0.012,
-          "LeanMinSpeed": 10,
-          "LeanRandomSpeed": 40,
-          "LeanRepeatMult": 1,
-          "LeanVisualAngle": 20,
-          "ManualBasePitch": 15,
-          "ManualFriction": 60,
-          "ManualMinSpeed": 40,
-          "MaxSpeed": 275,
-          "MinWallAngle": 60,
-          "OnComponentDestroy": null,
-          "OnComponentDisabled": null,
-          "OnComponentEnabled": null,
-          "OnComponentFixedUpdate": null,
-          "OnComponentStart": null,
-          "OnComponentUpdate": null,
-          "SameRailAddTime": 2,
-          "SkaterVisualModel": {
-            "_type": "gameobject",
-            "go": "986e4ad3-79d5-4fdd-8f95-3ac3162ad4ea"
-          },
-          "SpeedTransferMultiplier": 0.75,
-          "SteerSpeed": 150,
-          "SurfaceTraceDistance": 30,
-          "VertInsideOffset": 2,
-          "VertMinAngle": 45,
-          "VertTraceDistance": 100,
-          "WallBounceAngleMultiplier": 0.5,
-          "WallBounceDontSlowAngle": 25,
-          "WallBouncePushback": 0.1
-        }
-      ],
-      "Children": [
-        {
-          "__guid": "986e4ad3-79d5-4fdd-8f95-3ac3162ad4ea",
-          "__version": 2,
-          "Flags": 0,
-          "Name": "Visuals",
-          "Position": "0.0000863169,0.0001495048,2.404853",
-          "Rotation": "0,0,0.7071068,0.7071068",
-          "Scale": "0.8,0.8,0.9",
-          "Tags": "",
-          "Enabled": true,
-          "NetworkMode": 2,
-          "NetworkFlags": 0,
-          "NetworkOrphaned": 0,
-          "NetworkTransmit": true,
-          "OwnerTransfer": 1,
-          "Components": [
-            {
-              "__type": "Sandbox.ModelRenderer",
-              "__guid": "9096cfa6-b7cc-4a86-95ad-2f779d350166",
-              "__enabled": true,
-              "Flags": 0,
-              "BodyGroups": 18446744073709551615,
-              "CreateAttachments": false,
-              "LodOverride": null,
-              "MaterialGroup": null,
-              "MaterialOverride": null,
-              "Materials": null,
-              "Model": "skaters/space-hazmat-rust/spacesuit_suit_lod0.vmdl",
-              "OnComponentDestroy": null,
-              "OnComponentDisabled": null,
-              "OnComponentEnabled": null,
-              "OnComponentFixedUpdate": null,
-              "OnComponentStart": null,
-              "OnComponentUpdate": null,
-              "RenderOptions": {
-                "GameLayer": true,
-                "OverlayLayer": false,
-                "BloomLayer": false,
-                "AfterUILayer": false
-              },
-              "RenderType": "On",
-              "Tint": "1,1,1,1"
-            }
-          ],
-          "Children": [
-            {
-              "__guid": "f96f9d2a-a112-4587-82dc-99219dcec7e2",
-              "__version": 2,
-              "Flags": 0,
-              "Name": "BoardRig",
-              "Position": "-0.426102,0.0008665682,-1.715128",
-              "Rotation": "0,0,-0.7071067,0.7071067",
-              "Scale": "1.25,1.25,1.111111",
-              "Tags": "",
-              "Enabled": true,
-              "NetworkMode": 2,
-              "NetworkFlags": 0,
-              "NetworkOrphaned": 0,
-              "NetworkTransmit": true,
-              "OwnerTransfer": 1,
-              "Components": [],
-              "Children": [
-                {
-                  "__guid": "9ed92f7f-3b9e-4033-848e-b5470d9dcb65",
-                  "__version": 2,
-                  "Flags": 0,
-                  "Name": "Skateboard",
-                  "Position": "-0.00005326435,0.00006006699,-1.091041",
-                  "Rotation": "0,0,0.7071068,0.7071068",
-                  "Scale": "0.8,0.8,0.8",
-                  "Tags": "",
-                  "Enabled": true,
-                  "NetworkMode": 2,
-                  "NetworkFlags": 0,
-                  "NetworkOrphaned": 0,
-                  "NetworkTransmit": true,
-                  "OwnerTransfer": 1,
-                  "Components": [
-                    {
-                      "__type": "Sandbox.ModelRenderer",
-                      "__guid": "f60b3df1-9130-4c1d-ab32-324e46014db3",
-                      "__enabled": true,
-                      "Flags": 0,
-                      "BodyGroups": 18446744073709551615,
-                      "CreateAttachments": false,
-                      "LodOverride": null,
-                      "MaterialGroup": null,
-                      "MaterialOverride": null,
-                      "Materials": null,
-                      "Model": "models/session/skate_default.vmdl",
-                      "OnComponentDestroy": null,
-                      "OnComponentDisabled": null,
-                      "OnComponentEnabled": null,
-                      "OnComponentFixedUpdate": null,
-                      "OnComponentStart": null,
-                      "OnComponentUpdate": null,
-                      "RenderOptions": {
-                        "GameLayer": true,
-                        "OverlayLayer": false,
-                        "BloomLayer": false,
-                        "AfterUILayer": false
-                      },
-                      "RenderType": "On",
-                      "Tint": "1,1,1,1"
-                    }
-                  ],
-                  "Children": []
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "__guid": "9b915f6f-2b71-4188-9269-d001b8a70e18",
-          "__version": 2,
-          "Flags": 0,
-          "Name": "BalanceMeterHud",
-          "Position": "1665.462,502.5151,356.1262",
-          "Rotation": "0,0,0.7071067,0.7071068",
-          "Scale": "1,1,1",
-          "Tags": "",
-          "Enabled": true,
-          "NetworkMode": 2,
-          "NetworkFlags": 0,
-          "NetworkOrphaned": 0,
-          "NetworkTransmit": true,
-          "OwnerTransfer": 1,
-          "Components": [
-            {
-              "__type": "Gnar.BalanceMeterHud",
-              "__guid": "0c5df904-b196-4ce3-81b9-8486d763f8e4",
-              "__enabled": true,
-              "Flags": 0,
-              "Controller": {
-                "_type": "component",
-                "component_id": "2b4bbcce-d7ac-4046-b1ee-286b879ab263",
-                "go": "9c90cc1b-3d78-4d6e-9056-632bca2102dc",
-                "component_type": "SkaterController"
-              },
-              "OnComponentDestroy": null,
-              "OnComponentDisabled": null,
-              "OnComponentEnabled": null,
-              "OnComponentFixedUpdate": null,
-              "OnComponentStart": null,
-              "OnComponentUpdate": null
+      "__Prefab": "prefabs/skater.prefab",
+      "__PrefabInstancePatch": {
+        "AddedObjects": [],
+        "RemovedObjects": [],
+        "PropertyOverrides": [
+          {
+            "Target": {
+              "Type": "GameObject",
+              "IdValue": "2ad13cd8-ba6c-4fa6-8d82-bad2df4d39d3"
             },
-            {
-              "__type": "Sandbox.ScreenPanel",
-              "__guid": "fec49f99-dacf-4ee6-a963-6f31e832285e",
-              "__enabled": true,
-              "Flags": 0,
-              "AutoScreenScale": true,
-              "OnComponentDestroy": null,
-              "OnComponentDisabled": null,
-              "OnComponentEnabled": null,
-              "OnComponentFixedUpdate": null,
-              "OnComponentStart": null,
-              "OnComponentUpdate": null,
-              "Opacity": 1,
-              "Scale": 2.5,
-              "ScaleStrategy": "ConsistentHeight",
-              "TargetCamera": null,
-              "ZIndex": 100
-            }
-          ],
-          "Children": []
-        },
-        {
-          "__guid": "c44cf1f3-6def-4625-8757-7bccb301db9d",
-          "__version": 2,
-          "Flags": 0,
-          "Name": "SkaterAudio",
-          "Position": "0,0,0",
-          "Rotation": "0,0,0,1",
-          "Scale": "1,1,1",
-          "Tags": "",
-          "Enabled": true,
-          "NetworkMode": 2,
-          "NetworkFlags": 0,
-          "NetworkOrphaned": 0,
-          "NetworkTransmit": true,
-          "OwnerTransfer": 1,
-          "Components": [
-            {
-              "__type": "Gnar.SkaterAudio",
-              "__guid": "6a6dc7cb-3feb-4ea3-8fbe-4d207e21b280",
-              "__enabled": true,
-              "Flags": 0,
-              "BailSoundEvent": "skater.bail",
-              "GrindLoopEvent": "skater.grind_loop",
-              "GrindOllieSoundEvent": "skater.grind_ollie",
-              "GrindSoundEvent": "skater.grind",
-              "HardLandThreshold": 500,
-              "LandHardEvent": "skater.land_hard",
-              "LandSoundEvent": "skater.land",
-              "OllieSoundEvent": "skater.ollie",
-              "OnComponentDestroy": null,
-              "OnComponentDisabled": null,
-              "OnComponentEnabled": null,
-              "OnComponentFixedUpdate": null,
-              "OnComponentStart": null,
-              "OnComponentUpdate": null,
-              "RollLoopEvent": "skater.roll",
-              "RollMaxSpeed": 700
-            }
-          ],
-          "Children": []
-        }
-      ]
+            "Property": "Name",
+            "Value": "Skater"
+          },
+          {
+            "Target": {
+              "Type": "GameObject",
+              "IdValue": "2ad13cd8-ba6c-4fa6-8d82-bad2df4d39d3"
+            },
+            "Property": "Position",
+            "Value": "772.1868,-720.5377,12.16918"
+          },
+          {
+            "Target": {
+              "Type": "Component",
+              "IdValue": "42c7d6a9-dc71-476a-963b-2ff86ac96346"
+            },
+            "Property": "ManualFriction",
+            "Value": 40
+          },
+          {
+            "Target": {
+              "Type": "Component",
+              "IdValue": "42c7d6a9-dc71-476a-963b-2ff86ac96346"
+            },
+            "Property": "MixamoHeightOffset",
+            "Value": -4.5
+          },
+          {
+            "Target": {
+              "Type": "GameObject",
+              "IdValue": "da9c65c2-bded-4aef-a651-5b724f7f83a0"
+            },
+            "Property": "Rotation",
+            "Value": "0,0,0,1"
+          },
+          {
+            "Target": {
+              "Type": "GameObject",
+              "IdValue": "153a35e8-db20-4dec-85d7-375e97f0277c"
+            },
+            "Property": "Rotation",
+            "Value": "0,0,0.7071068,0.7071068"
+          },
+          {
+            "Target": {
+              "Type": "GameObject",
+              "IdValue": "b1bc0089-7de5-437f-8199-1d7ebab253cb"
+            },
+            "Property": "Rotation",
+            "Value": "0,0,0,1"
+          }
+        ],
+        "MovedObjects": []
+      },
+      "__PrefabIdToInstanceId": {
+        "2ad13cd8-ba6c-4fa6-8d82-bad2df4d39d3": "9c90cc1b-3d78-4d6e-9056-632bca2102dc",
+        "42c7d6a9-dc71-476a-963b-2ff86ac96346": "2b4bbcce-d7ac-4046-b1ee-286b879ab263",
+        "da9c65c2-bded-4aef-a651-5b724f7f83a0": "986e4ad3-79d5-4fdd-8f95-3ac3162ad4ea",
+        "f4af77c6-5c71-46a5-8979-5fd58e8f8d9f": "aa87010e-f337-4501-b29e-0cd10e17c924",
+        "153a35e8-db20-4dec-85d7-375e97f0277c": "f96f9d2a-a112-4587-82dc-99219dcec7e2",
+        "b1bc0089-7de5-437f-8199-1d7ebab253cb": "9ed92f7f-3b9e-4033-848e-b5470d9dcb65",
+        "756437f5-efbe-4629-93ff-04587a3673fe": "f60b3df1-9130-4c1d-ab32-324e46014db3",
+        "026a6ce0-729e-4340-a8ac-73a8cdcabf32": "c75dc5b2-6654-4dee-91a3-e3ee2e012846",
+        "213d63b7-1372-43c3-a605-2c8c7b44b6a1": "fd28390c-3b46-4e0c-8077-2cf902b77083",
+        "d511b5d6-abe5-4853-9268-6ba5e51bdaed": "b5814093-f01d-452c-905b-b91907432153",
+        "c0161070-e69d-4ba1-99d0-fc9005c06120": "1b6d8bce-066f-496c-b7cb-f1fa0a4eed43",
+        "8df92356-d30c-4c22-83e0-d3ef50450bff": "a3d8b387-86e6-4405-b828-0b1142b20493",
+        "c829921b-cc9c-4149-a252-f80986e3f41d": "7bf2ae09-c9cc-4083-831d-2bb4d4e9b84d",
+        "323a7127-b22e-4e2a-b85e-5fc66c9bfd45": "a44b7346-8e1f-4f4b-9fce-e2256310eeae",
+        "1b1de716-5504-4c70-b837-a68ed4a654da": "c8c32c55-c560-41b4-88c4-3ff592ee9b00",
+        "9c9407a7-c2c5-4fc1-b396-ea4f308d8ddc": "aefb3c1a-c77b-4842-b917-ce8452e59df3",
+        "e103bc7d-35bf-4bef-96ea-31be153a041c": "35fb45c7-c6d4-46b3-b478-2496e50787f7",
+        "5a5d7dd2-439d-44fc-8a1d-1178a0c7b7b5": "24b85fa3-3877-4476-b3d5-7b769fa9a835",
+        "40ec3303-570c-4d72-b37a-fe9f2e2595f1": "291fac32-ad91-478e-b6ff-be2687c5867a",
+        "329c5889-91e7-4e34-ae02-1e43a68275ec": "94d42d38-fbcc-46c8-993c-5401b8c1655f",
+        "44f6acf9-fd3d-4a59-a650-f750bf62af40": "1385ca85-1d0a-436f-b67f-7bec7fc3b5d0",
+        "4f609e94-fbff-47bf-8b44-6bea9257c789": "0010e296-5e73-47c4-927c-5381279f7895",
+        "f91220d6-856f-4be9-ae5e-04f66a6a59e7": "ab22b921-0bc2-4cf5-8908-e00de74db2e7",
+        "3b8cff52-d926-409c-8a6a-6382bb38078f": "3d3c8af0-162c-4129-a77a-854fb3fcabdd",
+        "e71a3f5a-dd10-4bf1-9fb2-c375241b5611": "864253e7-d4a4-44a8-9c16-1ee963b00bdc",
+        "03453d19-efda-4320-9cc5-b85ae1537752": "43050b74-6560-4684-81fb-37a122c7bc9f",
+        "6c250949-f9e6-44ed-aed3-07d1a3c540f4": "0d0aa83d-cd16-4dbb-ae14-9eddef343eea",
+        "c28d942e-1428-463e-b70e-5e74fdf081a0": "2cdb0160-3400-42bf-a76b-02856b0ebd2f",
+        "22b542f0-b315-4bb9-8a75-e741c87c7bdc": "7280feef-72fd-4150-8612-97626d857536",
+        "431815ac-190e-4b1b-90b8-c859c215f6b9": "b0fce43f-8dfb-4cd1-a804-0cbd03d88404",
+        "b7b0e7e9-1810-4c49-a8bf-880cd60ec2ac": "c61f2221-4f72-47ed-ad50-c7e05c379add",
+        "1c6c90d8-60c9-4af9-b3cf-771a8ac1678f": "44225dec-7f51-47d1-bab1-45dcb0faf4cc",
+        "34636934-49df-4876-a5ad-77069ccb4f31": "67a4c8e7-5668-44ca-963a-1317c029a3ce",
+        "c674e338-b361-4e60-92be-c3b23540a9aa": "b2ee365d-f2be-4aa1-b2de-d1f530b60db0",
+        "993d7a75-d61e-4e80-8b31-972b30ee743a": "b44622c7-735f-467a-9e36-51af05f7c489",
+        "793cc103-2466-4d49-b323-cc6b056b9554": "9b915f6f-2b71-4188-9269-d001b8a70e18",
+        "fe8f88eb-07fc-4613-8bd9-a49c812519ee": "0c5df904-b196-4ce3-81b9-8486d763f8e4",
+        "7bc32e04-a2b7-4756-a516-767e6badfc73": "fec49f99-dacf-4ee6-a963-6f31e832285e",
+        "2d3a623b-9d68-4f53-9298-1e19082731f0": "c44cf1f3-6def-4625-8757-7bccb301db9d",
+        "23e62b1d-53a6-4fbe-bc64-e97e3a2f88d7": "6a6dc7cb-3feb-4ea3-8fbe-4d207e21b280"
+      }
     },
     {
       "__guid": "8d6a39a3-1b62-4025-96f9-4bf382425d92",
@@ -811,7 +533,7 @@
       "__version": 2,
       "Flags": 0,
       "Name": "car",
-      "Position": "-756.0902,937.6191,27.86604",
+      "Position": "-756.1621,937.5729,0.8164936",
       "Rotation": "-0.00008046807,0.001580143,0.4940134,0.8694527",
       "Scale": "1,1,1",
       "Tags": "",
@@ -1448,7 +1170,7 @@
       ],
       "Children": [
         {
-          "__guid": "337227bf-1332-4330-af37-08a587eda7f9",
+          "__guid": "2e81e385-9bdc-4418-853d-1dd764de0c0a",
           "__version": 2,
           "Flags": 0,
           "Name": "Visual_Pipe",
@@ -1465,7 +1187,7 @@
           "Components": [
             {
               "__type": "Sandbox.ModelRenderer",
-              "__guid": "6cc8c292-cb86-4062-80d8-b3b1046d2f72",
+              "__guid": "f981372a-c963-4791-bbdc-9cf3b0afb1ee",
               "__enabled": true,
               "Flags": 0,
               "BodyGroups": 18446744073709551615,
@@ -1494,11 +1216,11 @@
           "Children": []
         },
         {
-          "__guid": "7f1fb9d0-ee31-4e5f-bb0d-12d919f50592",
+          "__guid": "ae8ee317-5990-403e-ad54-42d6d8f4eab4",
           "__version": 2,
           "Flags": 0,
           "Name": "Visual_Leg",
-          "Position": "-90.84568,0.000007629395,1.252162",
+          "Position": "-84.5,-0,-0",
           "Rotation": "-0.06877118,0.06877121,-0.7037545,0.7037547",
           "Scale": "0.1,0.1,0.8333333",
           "Tags": "",
@@ -1511,7 +1233,7 @@
           "Components": [
             {
               "__type": "Sandbox.ModelRenderer",
-              "__guid": "4f391a2f-38b8-426f-8344-62c8e56cedea",
+              "__guid": "7acddbab-684f-407f-b6f0-b59a7f43c2cc",
               "__enabled": true,
               "Flags": 0,
               "BodyGroups": 18446744073709551615,
@@ -1540,11 +1262,11 @@
           "Children": []
         },
         {
-          "__guid": "7f802d92-bb48-469b-808a-81b77e6a829e",
+          "__guid": "66d45939-5037-4be3-8992-a74fa872b1cd",
           "__version": 2,
           "Flags": 0,
           "Name": "Visual_Leg",
-          "Position": "58.25878,-2.99439,1.414386",
+          "Position": "84.5,0,0",
           "Rotation": "-0.06877118,0.06877121,-0.7037545,0.7037547",
           "Scale": "0.1,0.1,0.8333333",
           "Tags": "",
@@ -1557,7 +1279,7 @@
           "Components": [
             {
               "__type": "Sandbox.ModelRenderer",
-              "__guid": "04c4057b-e635-48ea-ae38-cea70b172965",
+              "__guid": "67b5662d-1579-4e79-ad07-9d02a88dd174",
               "__enabled": true,
               "Flags": 0,
               "BodyGroups": 18446744073709551615,
@@ -1622,7 +1344,7 @@
       ],
       "Children": [
         {
-          "__guid": "b406c3e1-c1ab-4b6a-81c7-aad4b63977e6",
+          "__guid": "a3198685-199a-4aad-822c-6e391c81d679",
           "__version": 2,
           "Flags": 0,
           "Name": "Visual_Pipe",
@@ -1639,7 +1361,7 @@
           "Components": [
             {
               "__type": "Sandbox.ModelRenderer",
-              "__guid": "72c55070-7616-4406-ae5b-4c479a825850",
+              "__guid": "6cdaa3d0-b646-4d9e-8d1e-b3272b3fe48e",
               "__enabled": true,
               "Flags": 0,
               "BodyGroups": 18446744073709551615,
@@ -1668,7 +1390,7 @@
           "Children": []
         },
         {
-          "__guid": "df440225-89a9-408b-86c6-500d8dbaa4e4",
+          "__guid": "0817cf97-03d8-4ebc-b8c8-fab3536f1384",
           "__version": 2,
           "Flags": 0,
           "Name": "Visual_Leg",
@@ -1685,7 +1407,7 @@
           "Components": [
             {
               "__type": "Sandbox.ModelRenderer",
-              "__guid": "4a3d0702-bc31-4912-b751-a04b104bd581",
+              "__guid": "cb5872b0-ae96-464a-98f6-0272501a2dac",
               "__enabled": true,
               "Flags": 0,
               "BodyGroups": 18446744073709551615,
@@ -1714,7 +1436,7 @@
           "Children": []
         },
         {
-          "__guid": "61ef9e61-0632-43a2-b691-e80719f1a3ec",
+          "__guid": "e90d77bf-654b-43ea-8d89-557155b3c14d",
           "__version": 2,
           "Flags": 0,
           "Name": "Visual_Leg",
@@ -1731,7 +1453,7 @@
           "Components": [
             {
               "__type": "Sandbox.ModelRenderer",
-              "__guid": "4faa897c-0329-4f82-817f-e8fb1df4ccdf",
+              "__guid": "ad88eb45-8af8-44be-8922-ba4650c03250",
               "__enabled": true,
               "Flags": 0,
               "BodyGroups": 18446744073709551615,
@@ -1796,7 +1518,7 @@
       ],
       "Children": [
         {
-          "__guid": "c44ef63a-dcb0-4f4f-9df3-d19d353260e4",
+          "__guid": "588a107b-109f-4fb6-b176-da035dd9acb3",
           "__version": 2,
           "Flags": 0,
           "Name": "Visual_Pipe",
@@ -1813,7 +1535,7 @@
           "Components": [
             {
               "__type": "Sandbox.ModelRenderer",
-              "__guid": "a0d8fc37-642c-4020-bf80-30fc735f8de3",
+              "__guid": "4e033ff2-59bd-4916-9b91-c479937fbfa8",
               "__enabled": true,
               "Flags": 0,
               "BodyGroups": 18446744073709551615,
@@ -1842,7 +1564,7 @@
           "Children": []
         },
         {
-          "__guid": "e4edc64e-d04d-4a7f-9160-e3343c24d7e9",
+          "__guid": "ae8dcdad-e033-4af3-b4a6-ccb9f7fd0b0f",
           "__version": 2,
           "Flags": 0,
           "Name": "Visual_Leg",
@@ -1859,7 +1581,7 @@
           "Components": [
             {
               "__type": "Sandbox.ModelRenderer",
-              "__guid": "124352e0-b09a-472f-8dd1-06943a4b6779",
+              "__guid": "43b265cf-39da-40e3-920a-3a9b0a9919fc",
               "__enabled": true,
               "Flags": 0,
               "BodyGroups": 18446744073709551615,
@@ -1888,7 +1610,7 @@
           "Children": []
         },
         {
-          "__guid": "5561e452-d9f4-48b9-98fd-5dfcfc59264b",
+          "__guid": "92241a3c-b9db-4d87-a7b3-3d2b8eb3d7ed",
           "__version": 2,
           "Flags": 0,
           "Name": "Visual_Leg",
@@ -1905,7 +1627,7 @@
           "Components": [
             {
               "__type": "Sandbox.ModelRenderer",
-              "__guid": "afc6ff32-a9e3-4c2b-bdb8-943b40e45e72",
+              "__guid": "3f4128ed-ed06-4022-85a7-7f8ff74a541a",
               "__enabled": true,
               "Flags": 0,
               "BodyGroups": 18446744073709551615,
@@ -1940,8 +1662,8 @@
       "__version": 2,
       "Flags": 0,
       "Name": "Rail (2)",
-      "Position": "-1486.721,2527.171,-4.709589",
-      "Rotation": "0,0,0.6087614,0.7933534",
+      "Position": "192.9716,475.7319,47.90476",
+      "Rotation": "0,0,0,1",
       "Scale": "1,1,1",
       "Tags": "",
       "Enabled": true,
@@ -1958,7 +1680,7 @@
           "Flags": 0,
           "CylinderModel": "models/cylinder.vmdl",
           "Height": 30,
-          "Length": 500,
+          "Length": 100,
           "OnComponentDestroy": null,
           "OnComponentDisabled": null,
           "OnComponentEnabled": null,
@@ -1970,13 +1692,13 @@
       ],
       "Children": [
         {
-          "__guid": "a919d203-e307-44a0-82d3-d3f41e3c5e09",
+          "__guid": "9e519913-be0f-4d84-9323-7c5b98c09d4a",
           "__version": 2,
           "Flags": 0,
           "Name": "Visual_Pipe",
-          "Position": "-250,0,30",
+          "Position": "-50,0,30",
           "Rotation": "0,0.7071068,0,0.7071068",
-          "Scale": "0.1,0.1,8.333333",
+          "Scale": "0.1,0.1,1.666667",
           "Tags": "",
           "Enabled": true,
           "NetworkMode": 2,
@@ -1987,7 +1709,7 @@
           "Components": [
             {
               "__type": "Sandbox.ModelRenderer",
-              "__guid": "3ed4565a-3232-4513-b7b1-230c6a035d51",
+              "__guid": "f3ba0e07-013d-4879-8c85-8224b99f4035",
               "__enabled": true,
               "Flags": 0,
               "BodyGroups": 18446744073709551615,
@@ -2016,12 +1738,12 @@
           "Children": []
         },
         {
-          "__guid": "96f5c72c-b390-4348-9189-b8f017864243",
+          "__guid": "6af6ee82-67df-4e42-be0f-38f2bcccdb76",
           "__version": 2,
           "Flags": 0,
           "Name": "Visual_Leg",
-          "Position": "-247,-0,-0",
-          "Rotation": "0,0,-0.6087614,0.7933533",
+          "Position": "-47,-0,-0",
+          "Rotation": "0,0,0,1",
           "Scale": "0.1,0.1,0.5",
           "Tags": "",
           "Enabled": true,
@@ -2033,7 +1755,7 @@
           "Components": [
             {
               "__type": "Sandbox.ModelRenderer",
-              "__guid": "900f8f6f-fa84-4178-831b-3473e0f173ac",
+              "__guid": "a6a53ae7-2500-4c86-bcd8-a9e93fb353d8",
               "__enabled": true,
               "Flags": 0,
               "BodyGroups": 18446744073709551615,
@@ -2062,12 +1784,12 @@
           "Children": []
         },
         {
-          "__guid": "6191d578-88f2-4b35-9800-d1636502b865",
+          "__guid": "60a19eb7-7664-4777-931a-6f21cf5462c7",
           "__version": 2,
           "Flags": 0,
           "Name": "Visual_Leg",
-          "Position": "247,0,0",
-          "Rotation": "0,0,-0.6087614,0.7933533",
+          "Position": "47,0,0",
+          "Rotation": "0,0,0,1",
           "Scale": "0.1,0.1,0.5",
           "Tags": "",
           "Enabled": true,
@@ -2079,7 +1801,7 @@
           "Components": [
             {
               "__type": "Sandbox.ModelRenderer",
-              "__guid": "1ce252ef-9eaf-4096-a52e-0a8f3d7be568",
+              "__guid": "a7ab7499-2fa0-48c7-8103-b64a248e622e",
               "__enabled": true,
               "Flags": 0,
               "BodyGroups": 18446744073709551615,
@@ -2231,12 +1953,12 @@
           "Flags": 0,
           "CurveSegments": 12,
           "DeckMaterial": null,
-          "DeckSize": "100,100,25",
+          "DeckSize": "150,100,20",
           "East": "FlatWall",
           "EastExtension": 0,
           "EastHeightOffset": 0,
           "North": "Bank",
-          "NorthExtension": 100,
+          "NorthExtension": 80,
           "NorthHeightOffset": 0,
           "OnComponentDestroy": null,
           "OnComponentDisabled": null,
@@ -2246,7 +1968,7 @@
           "OnComponentUpdate": null,
           "RampMaterial": null,
           "South": "Bank",
-          "SouthExtension": 100,
+          "SouthExtension": 80,
           "SouthHeightOffset": 0,
           "West": "FlatWall",
           "WestExtension": 0,
@@ -2312,7 +2034,7 @@
       "__version": 2,
       "Flags": 0,
       "Name": "KickerRamp (1)",
-      "Position": "239.673,804.8605,-0.3515167",
+      "Position": "211.8197,814.0783,-0.3515167",
       "Rotation": "0,0,0,1",
       "Scale": "1,1,1",
       "Tags": "",
@@ -2330,7 +2052,7 @@
           "Flags": 0,
           "CurveSegments": 12,
           "DeckMaterial": null,
-          "DeckSize": "0,60,25",
+          "DeckSize": "0,70,25",
           "East": "FlatWall",
           "EastExtension": 0,
           "EastHeightOffset": 0,
@@ -2360,7 +2082,7 @@
           "CreateAttachments": false,
           "LodOverride": null,
           "MaterialGroup": null,
-          "MaterialOverride": "materials/bowiewallgrunge.vmat",
+          "MaterialOverride": "materials/skatewood/skatewood_01.vmat",
           "Materials": null,
           "Model": "sbox_procedural_model.vmdl",
           "OnComponentDestroy": null,
@@ -3214,7 +2936,7 @@
       "__version": 2,
       "Flags": 0,
       "Name": "InvisibleGrind",
-      "Position": "323.895,833.4888,18.35323",
+      "Position": "325.7876,833.2483,28.47214",
       "Rotation": "0,0,0,1",
       "Scale": "1,1,1",
       "Tags": "",
@@ -3244,7 +2966,7 @@
       ],
       "Children": [
         {
-          "__guid": "3f5cc6f0-19b4-4267-9780-85fa0f55df8d",
+          "__guid": "7adf7078-fc18-42cb-95a9-afae6573c503",
           "__version": 2,
           "Flags": 0,
           "Name": "Visual_Pipe",
@@ -3261,7 +2983,7 @@
           "Components": [
             {
               "__type": "Sandbox.ModelRenderer",
-              "__guid": "e8c6dcd6-953a-4df8-9477-4005c89ad488",
+              "__guid": "f93152b4-4c87-4f77-93ad-e4c4ea4ebc11",
               "__enabled": true,
               "Flags": 0,
               "BodyGroups": 18446744073709551615,
@@ -3290,7 +3012,7 @@
           "Children": []
         },
         {
-          "__guid": "27a450c5-0907-4cae-aff2-4ee27326be78",
+          "__guid": "90562cb8-4584-43e8-b86b-328083315dfe",
           "__version": 2,
           "Flags": 0,
           "Name": "Visual_Leg",
@@ -3307,7 +3029,7 @@
           "Components": [
             {
               "__type": "Sandbox.ModelRenderer",
-              "__guid": "4d6b91f3-e84f-4cf9-b36f-d74ecd94b037",
+              "__guid": "077200d6-04a5-4408-95b6-9b1a306f0f2a",
               "__enabled": true,
               "Flags": 0,
               "BodyGroups": 18446744073709551615,
@@ -3336,7 +3058,7 @@
           "Children": []
         },
         {
-          "__guid": "e4026342-e928-4154-9ff3-f4f2e0475ff8",
+          "__guid": "af05b20e-c7ed-48d9-9328-75f83f39847b",
           "__version": 2,
           "Flags": 0,
           "Name": "Visual_Leg",
@@ -3353,7 +3075,1399 @@
           "Components": [
             {
               "__type": "Sandbox.ModelRenderer",
-              "__guid": "127090c8-642f-4359-8c95-168fbe31943e",
+              "__guid": "3ad744ba-14e9-4aa6-9743-7d98ceec9dc4",
+              "__enabled": true,
+              "Flags": 0,
+              "BodyGroups": 18446744073709551615,
+              "CreateAttachments": false,
+              "LodOverride": null,
+              "MaterialGroup": null,
+              "MaterialOverride": null,
+              "Materials": null,
+              "Model": "models/cylinder.vmdl",
+              "OnComponentDestroy": null,
+              "OnComponentDisabled": null,
+              "OnComponentEnabled": null,
+              "OnComponentFixedUpdate": null,
+              "OnComponentStart": null,
+              "OnComponentUpdate": null,
+              "RenderOptions": {
+                "GameLayer": true,
+                "OverlayLayer": false,
+                "BloomLayer": false,
+                "AfterUILayer": false
+              },
+              "RenderType": "On",
+              "Tint": "1,1,1,1"
+            }
+          ],
+          "Children": []
+        }
+      ]
+    },
+    {
+      "__guid": "490a787c-d3a2-44ac-9ea6-861646d5af6f",
+      "__version": 2,
+      "Flags": 0,
+      "Name": "InvisibleGrind (3)",
+      "Position": "257.4591,801.3506,28.47213",
+      "Rotation": "0,0,-0.7071067,0.7071068",
+      "Scale": "1,1,1",
+      "Tags": "",
+      "Enabled": true,
+      "NetworkMode": 2,
+      "NetworkFlags": 0,
+      "NetworkOrphaned": 0,
+      "NetworkTransmit": true,
+      "OwnerTransfer": 1,
+      "Components": [
+        {
+          "__type": "ProceduralRail",
+          "__guid": "4b0596e8-c166-42df-b658-014308b30145",
+          "__enabled": true,
+          "Flags": 0,
+          "CylinderModel": "models/cylinder.vmdl",
+          "Height": 30,
+          "Length": 65,
+          "OnComponentDestroy": null,
+          "OnComponentDisabled": null,
+          "OnComponentEnabled": null,
+          "OnComponentFixedUpdate": null,
+          "OnComponentStart": null,
+          "OnComponentUpdate": null,
+          "Thickness": 0.025
+        }
+      ],
+      "Children": [
+        {
+          "__guid": "685896c6-19b2-47bb-8971-9b5a0e99ccdb",
+          "__version": 2,
+          "Flags": 0,
+          "Name": "Visual_Pipe",
+          "Position": "-32.5,0,30",
+          "Rotation": "0,0.7071068,0,0.7071068",
+          "Scale": "0.025,0.025,1.083333",
+          "Tags": "",
+          "Enabled": true,
+          "NetworkMode": 2,
+          "NetworkFlags": 0,
+          "NetworkOrphaned": 0,
+          "NetworkTransmit": true,
+          "OwnerTransfer": 1,
+          "Components": [
+            {
+              "__type": "Sandbox.ModelRenderer",
+              "__guid": "37604803-5976-4c0f-859d-7ca4e3aa2063",
+              "__enabled": true,
+              "Flags": 0,
+              "BodyGroups": 18446744073709551615,
+              "CreateAttachments": false,
+              "LodOverride": null,
+              "MaterialGroup": null,
+              "MaterialOverride": null,
+              "Materials": null,
+              "Model": "models/cylinder.vmdl",
+              "OnComponentDestroy": null,
+              "OnComponentDisabled": null,
+              "OnComponentEnabled": null,
+              "OnComponentFixedUpdate": null,
+              "OnComponentStart": null,
+              "OnComponentUpdate": null,
+              "RenderOptions": {
+                "GameLayer": true,
+                "OverlayLayer": false,
+                "BloomLayer": false,
+                "AfterUILayer": false
+              },
+              "RenderType": "On",
+              "Tint": "1,1,1,1"
+            }
+          ],
+          "Children": []
+        },
+        {
+          "__guid": "f48add79-f090-42c6-97d5-803856dbd60a",
+          "__version": 2,
+          "Flags": 0,
+          "Name": "Visual_Leg",
+          "Position": "-31.75,-0,-0",
+          "Rotation": "0,0,0.7071067,0.7071068",
+          "Scale": "0.025,0.025,0.5",
+          "Tags": "",
+          "Enabled": true,
+          "NetworkMode": 2,
+          "NetworkFlags": 0,
+          "NetworkOrphaned": 0,
+          "NetworkTransmit": true,
+          "OwnerTransfer": 1,
+          "Components": [
+            {
+              "__type": "Sandbox.ModelRenderer",
+              "__guid": "54c7b1cc-626b-40ed-bc14-284580b3679a",
+              "__enabled": true,
+              "Flags": 0,
+              "BodyGroups": 18446744073709551615,
+              "CreateAttachments": false,
+              "LodOverride": null,
+              "MaterialGroup": null,
+              "MaterialOverride": null,
+              "Materials": null,
+              "Model": "models/cylinder.vmdl",
+              "OnComponentDestroy": null,
+              "OnComponentDisabled": null,
+              "OnComponentEnabled": null,
+              "OnComponentFixedUpdate": null,
+              "OnComponentStart": null,
+              "OnComponentUpdate": null,
+              "RenderOptions": {
+                "GameLayer": true,
+                "OverlayLayer": false,
+                "BloomLayer": false,
+                "AfterUILayer": false
+              },
+              "RenderType": "On",
+              "Tint": "1,1,1,1"
+            }
+          ],
+          "Children": []
+        },
+        {
+          "__guid": "d29e5aab-e5bc-473b-81a5-58f503df01cd",
+          "__version": 2,
+          "Flags": 0,
+          "Name": "Visual_Leg",
+          "Position": "31.75,0,0",
+          "Rotation": "0,0,0.7071067,0.7071068",
+          "Scale": "0.025,0.025,0.5",
+          "Tags": "",
+          "Enabled": true,
+          "NetworkMode": 2,
+          "NetworkFlags": 0,
+          "NetworkOrphaned": 0,
+          "NetworkTransmit": true,
+          "OwnerTransfer": 1,
+          "Components": [
+            {
+              "__type": "Sandbox.ModelRenderer",
+              "__guid": "6da15461-82db-4aa1-b152-280f8e8a7556",
+              "__enabled": true,
+              "Flags": 0,
+              "BodyGroups": 18446744073709551615,
+              "CreateAttachments": false,
+              "LodOverride": null,
+              "MaterialGroup": null,
+              "MaterialOverride": null,
+              "Materials": null,
+              "Model": "models/cylinder.vmdl",
+              "OnComponentDestroy": null,
+              "OnComponentDisabled": null,
+              "OnComponentEnabled": null,
+              "OnComponentFixedUpdate": null,
+              "OnComponentStart": null,
+              "OnComponentUpdate": null,
+              "RenderOptions": {
+                "GameLayer": true,
+                "OverlayLayer": false,
+                "BloomLayer": false,
+                "AfterUILayer": false
+              },
+              "RenderType": "On",
+              "Tint": "1,1,1,1"
+            }
+          ],
+          "Children": []
+        }
+      ]
+    },
+    {
+      "__guid": "27aa59e3-e536-46fd-bcda-635c71373922",
+      "__version": 2,
+      "Flags": 0,
+      "Name": "InvisibleGrind (4)",
+      "Position": "-385.7628,723.994,2.115959",
+      "Rotation": "0,0,-0.7071067,0.7071068",
+      "Scale": "1,1,1",
+      "Tags": "",
+      "Enabled": true,
+      "NetworkMode": 2,
+      "NetworkFlags": 0,
+      "NetworkOrphaned": 0,
+      "NetworkTransmit": true,
+      "OwnerTransfer": 1,
+      "Components": [
+        {
+          "__type": "ProceduralRail",
+          "__guid": "e9520ad3-5765-4d41-a3c1-8b86d8623924",
+          "__enabled": true,
+          "Flags": 0,
+          "CylinderModel": "models/cylinder.vmdl",
+          "Height": 30,
+          "Length": 60,
+          "OnComponentDestroy": null,
+          "OnComponentDisabled": null,
+          "OnComponentEnabled": null,
+          "OnComponentFixedUpdate": null,
+          "OnComponentStart": null,
+          "OnComponentUpdate": null,
+          "Thickness": 0.025
+        }
+      ],
+      "Children": [
+        {
+          "__guid": "b453acf0-507b-4af1-81ac-d2986c74e72f",
+          "__version": 2,
+          "Flags": 0,
+          "Name": "Visual_Pipe",
+          "Position": "-30,0,30",
+          "Rotation": "0,0.7071068,0,0.7071068",
+          "Scale": "0.025,0.025,1",
+          "Tags": "",
+          "Enabled": true,
+          "NetworkMode": 2,
+          "NetworkFlags": 0,
+          "NetworkOrphaned": 0,
+          "NetworkTransmit": true,
+          "OwnerTransfer": 1,
+          "Components": [
+            {
+              "__type": "Sandbox.ModelRenderer",
+              "__guid": "42100c47-7dbc-4f11-83f9-f36d065ebdcc",
+              "__enabled": true,
+              "Flags": 0,
+              "BodyGroups": 18446744073709551615,
+              "CreateAttachments": false,
+              "LodOverride": null,
+              "MaterialGroup": null,
+              "MaterialOverride": null,
+              "Materials": null,
+              "Model": "models/cylinder.vmdl",
+              "OnComponentDestroy": null,
+              "OnComponentDisabled": null,
+              "OnComponentEnabled": null,
+              "OnComponentFixedUpdate": null,
+              "OnComponentStart": null,
+              "OnComponentUpdate": null,
+              "RenderOptions": {
+                "GameLayer": true,
+                "OverlayLayer": false,
+                "BloomLayer": false,
+                "AfterUILayer": false
+              },
+              "RenderType": "On",
+              "Tint": "1,1,1,1"
+            }
+          ],
+          "Children": []
+        },
+        {
+          "__guid": "1c553175-d047-4681-921f-3e41d38cae7b",
+          "__version": 2,
+          "Flags": 0,
+          "Name": "Visual_Leg",
+          "Position": "-29.25,-0,-0",
+          "Rotation": "0,0,0.7071067,0.7071068",
+          "Scale": "0.025,0.025,0.5",
+          "Tags": "",
+          "Enabled": true,
+          "NetworkMode": 2,
+          "NetworkFlags": 0,
+          "NetworkOrphaned": 0,
+          "NetworkTransmit": true,
+          "OwnerTransfer": 1,
+          "Components": [
+            {
+              "__type": "Sandbox.ModelRenderer",
+              "__guid": "5c01846f-4615-4340-a3ed-4ac5a7f34a5d",
+              "__enabled": true,
+              "Flags": 0,
+              "BodyGroups": 18446744073709551615,
+              "CreateAttachments": false,
+              "LodOverride": null,
+              "MaterialGroup": null,
+              "MaterialOverride": null,
+              "Materials": null,
+              "Model": "models/cylinder.vmdl",
+              "OnComponentDestroy": null,
+              "OnComponentDisabled": null,
+              "OnComponentEnabled": null,
+              "OnComponentFixedUpdate": null,
+              "OnComponentStart": null,
+              "OnComponentUpdate": null,
+              "RenderOptions": {
+                "GameLayer": true,
+                "OverlayLayer": false,
+                "BloomLayer": false,
+                "AfterUILayer": false
+              },
+              "RenderType": "On",
+              "Tint": "1,1,1,1"
+            }
+          ],
+          "Children": []
+        },
+        {
+          "__guid": "9ba5e47e-ad95-4daf-adf9-d9622fa17bcb",
+          "__version": 2,
+          "Flags": 0,
+          "Name": "Visual_Leg",
+          "Position": "29.25,0,0",
+          "Rotation": "0,0,0.7071067,0.7071068",
+          "Scale": "0.025,0.025,0.5",
+          "Tags": "",
+          "Enabled": true,
+          "NetworkMode": 2,
+          "NetworkFlags": 0,
+          "NetworkOrphaned": 0,
+          "NetworkTransmit": true,
+          "OwnerTransfer": 1,
+          "Components": [
+            {
+              "__type": "Sandbox.ModelRenderer",
+              "__guid": "50172570-07c5-4160-8837-fe8573686163",
+              "__enabled": true,
+              "Flags": 0,
+              "BodyGroups": 18446744073709551615,
+              "CreateAttachments": false,
+              "LodOverride": null,
+              "MaterialGroup": null,
+              "MaterialOverride": null,
+              "Materials": null,
+              "Model": "models/cylinder.vmdl",
+              "OnComponentDestroy": null,
+              "OnComponentDisabled": null,
+              "OnComponentEnabled": null,
+              "OnComponentFixedUpdate": null,
+              "OnComponentStart": null,
+              "OnComponentUpdate": null,
+              "RenderOptions": {
+                "GameLayer": true,
+                "OverlayLayer": false,
+                "BloomLayer": false,
+                "AfterUILayer": false
+              },
+              "RenderType": "On",
+              "Tint": "1,1,1,1"
+            }
+          ],
+          "Children": []
+        }
+      ]
+    },
+    {
+      "__guid": "0b5c1c6f-02b1-4342-8f3f-a85afb662b1e",
+      "__version": 2,
+      "Flags": 0,
+      "Name": "InvisibleGrind (5)",
+      "Position": "-323.9945,694.0576,2.363207",
+      "Rotation": "0,0,-0.9999999,0.00000005960464",
+      "Scale": "1,1,1",
+      "Tags": "",
+      "Enabled": true,
+      "NetworkMode": 2,
+      "NetworkFlags": 0,
+      "NetworkOrphaned": 0,
+      "NetworkTransmit": true,
+      "OwnerTransfer": 1,
+      "Components": [
+        {
+          "__type": "ProceduralRail",
+          "__guid": "9493c608-bcc1-416d-b076-36a4b2aa629b",
+          "__enabled": true,
+          "Flags": 0,
+          "CylinderModel": "models/cylinder.vmdl",
+          "Height": 30,
+          "Length": 120,
+          "OnComponentDestroy": null,
+          "OnComponentDisabled": null,
+          "OnComponentEnabled": null,
+          "OnComponentFixedUpdate": null,
+          "OnComponentStart": null,
+          "OnComponentUpdate": null,
+          "Thickness": 0.025
+        }
+      ],
+      "Children": [
+        {
+          "__guid": "ca2f34ab-f878-4f7b-98e1-e8c62dca62c9",
+          "__version": 2,
+          "Flags": 0,
+          "Name": "Visual_Pipe",
+          "Position": "-60,0,30",
+          "Rotation": "0,0.7071068,0,0.7071068",
+          "Scale": "0.025,0.025,2",
+          "Tags": "",
+          "Enabled": true,
+          "NetworkMode": 2,
+          "NetworkFlags": 0,
+          "NetworkOrphaned": 0,
+          "NetworkTransmit": true,
+          "OwnerTransfer": 1,
+          "Components": [
+            {
+              "__type": "Sandbox.ModelRenderer",
+              "__guid": "3c89dcab-df7c-4e89-adef-85e19e5c32bc",
+              "__enabled": true,
+              "Flags": 0,
+              "BodyGroups": 18446744073709551615,
+              "CreateAttachments": false,
+              "LodOverride": null,
+              "MaterialGroup": null,
+              "MaterialOverride": null,
+              "Materials": null,
+              "Model": "models/cylinder.vmdl",
+              "OnComponentDestroy": null,
+              "OnComponentDisabled": null,
+              "OnComponentEnabled": null,
+              "OnComponentFixedUpdate": null,
+              "OnComponentStart": null,
+              "OnComponentUpdate": null,
+              "RenderOptions": {
+                "GameLayer": true,
+                "OverlayLayer": false,
+                "BloomLayer": false,
+                "AfterUILayer": false
+              },
+              "RenderType": "On",
+              "Tint": "1,1,1,1"
+            }
+          ],
+          "Children": []
+        },
+        {
+          "__guid": "59566cf6-5691-4807-a198-d1c16c6c3c8a",
+          "__version": 2,
+          "Flags": 0,
+          "Name": "Visual_Leg",
+          "Position": "-59.25,-0,-0",
+          "Rotation": "0,0,1,0.00000005960466",
+          "Scale": "0.025,0.025,0.5",
+          "Tags": "",
+          "Enabled": true,
+          "NetworkMode": 2,
+          "NetworkFlags": 0,
+          "NetworkOrphaned": 0,
+          "NetworkTransmit": true,
+          "OwnerTransfer": 1,
+          "Components": [
+            {
+              "__type": "Sandbox.ModelRenderer",
+              "__guid": "5682af4d-5330-432a-9cf8-becdfe3858c3",
+              "__enabled": true,
+              "Flags": 0,
+              "BodyGroups": 18446744073709551615,
+              "CreateAttachments": false,
+              "LodOverride": null,
+              "MaterialGroup": null,
+              "MaterialOverride": null,
+              "Materials": null,
+              "Model": "models/cylinder.vmdl",
+              "OnComponentDestroy": null,
+              "OnComponentDisabled": null,
+              "OnComponentEnabled": null,
+              "OnComponentFixedUpdate": null,
+              "OnComponentStart": null,
+              "OnComponentUpdate": null,
+              "RenderOptions": {
+                "GameLayer": true,
+                "OverlayLayer": false,
+                "BloomLayer": false,
+                "AfterUILayer": false
+              },
+              "RenderType": "On",
+              "Tint": "1,1,1,1"
+            }
+          ],
+          "Children": []
+        },
+        {
+          "__guid": "db744a10-d708-4b60-99db-d768f2a7438d",
+          "__version": 2,
+          "Flags": 0,
+          "Name": "Visual_Leg",
+          "Position": "59.25,0,0",
+          "Rotation": "0,0,1,0.00000005960466",
+          "Scale": "0.025,0.025,0.5",
+          "Tags": "",
+          "Enabled": true,
+          "NetworkMode": 2,
+          "NetworkFlags": 0,
+          "NetworkOrphaned": 0,
+          "NetworkTransmit": true,
+          "OwnerTransfer": 1,
+          "Components": [
+            {
+              "__type": "Sandbox.ModelRenderer",
+              "__guid": "e1581ad3-37ca-47d2-b769-abd44512ff8b",
+              "__enabled": true,
+              "Flags": 0,
+              "BodyGroups": 18446744073709551615,
+              "CreateAttachments": false,
+              "LodOverride": null,
+              "MaterialGroup": null,
+              "MaterialOverride": null,
+              "Materials": null,
+              "Model": "models/cylinder.vmdl",
+              "OnComponentDestroy": null,
+              "OnComponentDisabled": null,
+              "OnComponentEnabled": null,
+              "OnComponentFixedUpdate": null,
+              "OnComponentStart": null,
+              "OnComponentUpdate": null,
+              "RenderOptions": {
+                "GameLayer": true,
+                "OverlayLayer": false,
+                "BloomLayer": false,
+                "AfterUILayer": false
+              },
+              "RenderType": "On",
+              "Tint": "1,1,1,1"
+            }
+          ],
+          "Children": []
+        }
+      ]
+    },
+    {
+      "__guid": "041aed1e-6e46-478e-830d-9a76670b878d",
+      "__version": 2,
+      "Flags": 0,
+      "Name": "InvisibleGrind (8)",
+      "Position": "-323.9945,520.7999,2.363207",
+      "Rotation": "0,0,-0.9999999,0.00000005960464",
+      "Scale": "1,1,1",
+      "Tags": "",
+      "Enabled": true,
+      "NetworkMode": 2,
+      "NetworkFlags": 0,
+      "NetworkOrphaned": 0,
+      "NetworkTransmit": true,
+      "OwnerTransfer": 1,
+      "Components": [
+        {
+          "__type": "ProceduralRail",
+          "__guid": "19f61811-2fc4-4349-a1c6-ae1d35834e60",
+          "__enabled": true,
+          "Flags": 0,
+          "CylinderModel": "models/cylinder.vmdl",
+          "Height": 30,
+          "Length": 120,
+          "OnComponentDestroy": null,
+          "OnComponentDisabled": null,
+          "OnComponentEnabled": null,
+          "OnComponentFixedUpdate": null,
+          "OnComponentStart": null,
+          "OnComponentUpdate": null,
+          "Thickness": 0.025
+        }
+      ],
+      "Children": [
+        {
+          "__guid": "1167bae6-ed3f-412e-a10b-f3ddd00cb28e",
+          "__version": 2,
+          "Flags": 0,
+          "Name": "Visual_Pipe",
+          "Position": "-60,0,30",
+          "Rotation": "0,0.7071068,0,0.7071068",
+          "Scale": "0.025,0.025,2",
+          "Tags": "",
+          "Enabled": true,
+          "NetworkMode": 2,
+          "NetworkFlags": 0,
+          "NetworkOrphaned": 0,
+          "NetworkTransmit": true,
+          "OwnerTransfer": 1,
+          "Components": [
+            {
+              "__type": "Sandbox.ModelRenderer",
+              "__guid": "1d91d86b-44a4-401b-a23b-b596c24b8034",
+              "__enabled": true,
+              "Flags": 0,
+              "BodyGroups": 18446744073709551615,
+              "CreateAttachments": false,
+              "LodOverride": null,
+              "MaterialGroup": null,
+              "MaterialOverride": null,
+              "Materials": null,
+              "Model": "models/cylinder.vmdl",
+              "OnComponentDestroy": null,
+              "OnComponentDisabled": null,
+              "OnComponentEnabled": null,
+              "OnComponentFixedUpdate": null,
+              "OnComponentStart": null,
+              "OnComponentUpdate": null,
+              "RenderOptions": {
+                "GameLayer": true,
+                "OverlayLayer": false,
+                "BloomLayer": false,
+                "AfterUILayer": false
+              },
+              "RenderType": "On",
+              "Tint": "1,1,1,1"
+            }
+          ],
+          "Children": []
+        },
+        {
+          "__guid": "632167e2-3211-4f03-af26-25e955858f36",
+          "__version": 2,
+          "Flags": 0,
+          "Name": "Visual_Leg",
+          "Position": "-59.25,-0,-0",
+          "Rotation": "0,0,1,0.00000005960466",
+          "Scale": "0.025,0.025,0.5",
+          "Tags": "",
+          "Enabled": true,
+          "NetworkMode": 2,
+          "NetworkFlags": 0,
+          "NetworkOrphaned": 0,
+          "NetworkTransmit": true,
+          "OwnerTransfer": 1,
+          "Components": [
+            {
+              "__type": "Sandbox.ModelRenderer",
+              "__guid": "5bebf37c-44b8-4a5c-9560-0fb5dd096da5",
+              "__enabled": true,
+              "Flags": 0,
+              "BodyGroups": 18446744073709551615,
+              "CreateAttachments": false,
+              "LodOverride": null,
+              "MaterialGroup": null,
+              "MaterialOverride": null,
+              "Materials": null,
+              "Model": "models/cylinder.vmdl",
+              "OnComponentDestroy": null,
+              "OnComponentDisabled": null,
+              "OnComponentEnabled": null,
+              "OnComponentFixedUpdate": null,
+              "OnComponentStart": null,
+              "OnComponentUpdate": null,
+              "RenderOptions": {
+                "GameLayer": true,
+                "OverlayLayer": false,
+                "BloomLayer": false,
+                "AfterUILayer": false
+              },
+              "RenderType": "On",
+              "Tint": "1,1,1,1"
+            }
+          ],
+          "Children": []
+        },
+        {
+          "__guid": "ae76423a-06f2-4273-804c-5757050a5db5",
+          "__version": 2,
+          "Flags": 0,
+          "Name": "Visual_Leg",
+          "Position": "59.25,0,0",
+          "Rotation": "0,0,1,0.00000005960466",
+          "Scale": "0.025,0.025,0.5",
+          "Tags": "",
+          "Enabled": true,
+          "NetworkMode": 2,
+          "NetworkFlags": 0,
+          "NetworkOrphaned": 0,
+          "NetworkTransmit": true,
+          "OwnerTransfer": 1,
+          "Components": [
+            {
+              "__type": "Sandbox.ModelRenderer",
+              "__guid": "eb8116b4-5e57-44df-8a4f-a641b3ecd459",
+              "__enabled": true,
+              "Flags": 0,
+              "BodyGroups": 18446744073709551615,
+              "CreateAttachments": false,
+              "LodOverride": null,
+              "MaterialGroup": null,
+              "MaterialOverride": null,
+              "Materials": null,
+              "Model": "models/cylinder.vmdl",
+              "OnComponentDestroy": null,
+              "OnComponentDisabled": null,
+              "OnComponentEnabled": null,
+              "OnComponentFixedUpdate": null,
+              "OnComponentStart": null,
+              "OnComponentUpdate": null,
+              "RenderOptions": {
+                "GameLayer": true,
+                "OverlayLayer": false,
+                "BloomLayer": false,
+                "AfterUILayer": false
+              },
+              "RenderType": "On",
+              "Tint": "1,1,1,1"
+            }
+          ],
+          "Children": []
+        }
+      ]
+    },
+    {
+      "__guid": "6a9835b2-a44d-4ff3-99ff-5f5d03ee1fb7",
+      "__version": 2,
+      "Flags": 0,
+      "Name": "InvisibleGrind (9)",
+      "Position": "-323.9945,375.4147,2.363207",
+      "Rotation": "0,0,-0.9999999,0.00000005960464",
+      "Scale": "1,1,1",
+      "Tags": "",
+      "Enabled": true,
+      "NetworkMode": 2,
+      "NetworkFlags": 0,
+      "NetworkOrphaned": 0,
+      "NetworkTransmit": true,
+      "OwnerTransfer": 1,
+      "Components": [
+        {
+          "__type": "ProceduralRail",
+          "__guid": "fd95c640-2b86-4022-9e1f-b75e6cecc946",
+          "__enabled": true,
+          "Flags": 0,
+          "CylinderModel": "models/cylinder.vmdl",
+          "Height": 30,
+          "Length": 120,
+          "OnComponentDestroy": null,
+          "OnComponentDisabled": null,
+          "OnComponentEnabled": null,
+          "OnComponentFixedUpdate": null,
+          "OnComponentStart": null,
+          "OnComponentUpdate": null,
+          "Thickness": 0.025
+        }
+      ],
+      "Children": [
+        {
+          "__guid": "77c11518-f30f-44da-8f2d-703aa5d6dec8",
+          "__version": 2,
+          "Flags": 0,
+          "Name": "Visual_Pipe",
+          "Position": "-60,0,30",
+          "Rotation": "0,0.7071068,0,0.7071068",
+          "Scale": "0.025,0.025,2",
+          "Tags": "",
+          "Enabled": true,
+          "NetworkMode": 2,
+          "NetworkFlags": 0,
+          "NetworkOrphaned": 0,
+          "NetworkTransmit": true,
+          "OwnerTransfer": 1,
+          "Components": [
+            {
+              "__type": "Sandbox.ModelRenderer",
+              "__guid": "2582f4ad-9e37-43ec-8205-a413d35e7ae5",
+              "__enabled": true,
+              "Flags": 0,
+              "BodyGroups": 18446744073709551615,
+              "CreateAttachments": false,
+              "LodOverride": null,
+              "MaterialGroup": null,
+              "MaterialOverride": null,
+              "Materials": null,
+              "Model": "models/cylinder.vmdl",
+              "OnComponentDestroy": null,
+              "OnComponentDisabled": null,
+              "OnComponentEnabled": null,
+              "OnComponentFixedUpdate": null,
+              "OnComponentStart": null,
+              "OnComponentUpdate": null,
+              "RenderOptions": {
+                "GameLayer": true,
+                "OverlayLayer": false,
+                "BloomLayer": false,
+                "AfterUILayer": false
+              },
+              "RenderType": "On",
+              "Tint": "1,1,1,1"
+            }
+          ],
+          "Children": []
+        },
+        {
+          "__guid": "5acac47f-baba-4b3a-8cef-ac906c35e332",
+          "__version": 2,
+          "Flags": 0,
+          "Name": "Visual_Leg",
+          "Position": "-59.25,-0,-0",
+          "Rotation": "0,0,1,0.00000005960466",
+          "Scale": "0.025,0.025,0.5",
+          "Tags": "",
+          "Enabled": true,
+          "NetworkMode": 2,
+          "NetworkFlags": 0,
+          "NetworkOrphaned": 0,
+          "NetworkTransmit": true,
+          "OwnerTransfer": 1,
+          "Components": [
+            {
+              "__type": "Sandbox.ModelRenderer",
+              "__guid": "9d77d6f8-64b7-4de7-93cd-606ab229a513",
+              "__enabled": true,
+              "Flags": 0,
+              "BodyGroups": 18446744073709551615,
+              "CreateAttachments": false,
+              "LodOverride": null,
+              "MaterialGroup": null,
+              "MaterialOverride": null,
+              "Materials": null,
+              "Model": "models/cylinder.vmdl",
+              "OnComponentDestroy": null,
+              "OnComponentDisabled": null,
+              "OnComponentEnabled": null,
+              "OnComponentFixedUpdate": null,
+              "OnComponentStart": null,
+              "OnComponentUpdate": null,
+              "RenderOptions": {
+                "GameLayer": true,
+                "OverlayLayer": false,
+                "BloomLayer": false,
+                "AfterUILayer": false
+              },
+              "RenderType": "On",
+              "Tint": "1,1,1,1"
+            }
+          ],
+          "Children": []
+        },
+        {
+          "__guid": "e1f0347a-33b6-4948-8331-705dbdf99e76",
+          "__version": 2,
+          "Flags": 0,
+          "Name": "Visual_Leg",
+          "Position": "59.25,0,0",
+          "Rotation": "0,0,1,0.00000005960466",
+          "Scale": "0.025,0.025,0.5",
+          "Tags": "",
+          "Enabled": true,
+          "NetworkMode": 2,
+          "NetworkFlags": 0,
+          "NetworkOrphaned": 0,
+          "NetworkTransmit": true,
+          "OwnerTransfer": 1,
+          "Components": [
+            {
+              "__type": "Sandbox.ModelRenderer",
+              "__guid": "81ffeb68-2e14-4b23-a4ba-8f6139f2ae42",
+              "__enabled": true,
+              "Flags": 0,
+              "BodyGroups": 18446744073709551615,
+              "CreateAttachments": false,
+              "LodOverride": null,
+              "MaterialGroup": null,
+              "MaterialOverride": null,
+              "Materials": null,
+              "Model": "models/cylinder.vmdl",
+              "OnComponentDestroy": null,
+              "OnComponentDisabled": null,
+              "OnComponentEnabled": null,
+              "OnComponentFixedUpdate": null,
+              "OnComponentStart": null,
+              "OnComponentUpdate": null,
+              "RenderOptions": {
+                "GameLayer": true,
+                "OverlayLayer": false,
+                "BloomLayer": false,
+                "AfterUILayer": false
+              },
+              "RenderType": "On",
+              "Tint": "1,1,1,1"
+            }
+          ],
+          "Children": []
+        }
+      ]
+    },
+    {
+      "__guid": "ffc2391e-29eb-49d0-ad74-020635ac0579",
+      "__version": 2,
+      "Flags": 0,
+      "Name": "InvisibleGrind (10)",
+      "Position": "-322.8917,201.6203,2.363207",
+      "Rotation": "0,0,-0.9999999,0.00000005960464",
+      "Scale": "1,1,1",
+      "Tags": "",
+      "Enabled": true,
+      "NetworkMode": 2,
+      "NetworkFlags": 0,
+      "NetworkOrphaned": 0,
+      "NetworkTransmit": true,
+      "OwnerTransfer": 1,
+      "Components": [
+        {
+          "__type": "ProceduralRail",
+          "__guid": "9ebbdd15-41e2-4b9d-a257-1595d43393c9",
+          "__enabled": true,
+          "Flags": 0,
+          "CylinderModel": "models/cylinder.vmdl",
+          "Height": 30,
+          "Length": 120,
+          "OnComponentDestroy": null,
+          "OnComponentDisabled": null,
+          "OnComponentEnabled": null,
+          "OnComponentFixedUpdate": null,
+          "OnComponentStart": null,
+          "OnComponentUpdate": null,
+          "Thickness": 0.025
+        }
+      ],
+      "Children": [
+        {
+          "__guid": "b6f501db-eda0-4d30-b498-137635eaf8d2",
+          "__version": 2,
+          "Flags": 0,
+          "Name": "Visual_Pipe",
+          "Position": "-60,0,30",
+          "Rotation": "0,0.7071068,0,0.7071068",
+          "Scale": "0.025,0.025,2",
+          "Tags": "",
+          "Enabled": true,
+          "NetworkMode": 2,
+          "NetworkFlags": 0,
+          "NetworkOrphaned": 0,
+          "NetworkTransmit": true,
+          "OwnerTransfer": 1,
+          "Components": [
+            {
+              "__type": "Sandbox.ModelRenderer",
+              "__guid": "28034ed9-110a-411f-9632-ba2637d32259",
+              "__enabled": true,
+              "Flags": 0,
+              "BodyGroups": 18446744073709551615,
+              "CreateAttachments": false,
+              "LodOverride": null,
+              "MaterialGroup": null,
+              "MaterialOverride": null,
+              "Materials": null,
+              "Model": "models/cylinder.vmdl",
+              "OnComponentDestroy": null,
+              "OnComponentDisabled": null,
+              "OnComponentEnabled": null,
+              "OnComponentFixedUpdate": null,
+              "OnComponentStart": null,
+              "OnComponentUpdate": null,
+              "RenderOptions": {
+                "GameLayer": true,
+                "OverlayLayer": false,
+                "BloomLayer": false,
+                "AfterUILayer": false
+              },
+              "RenderType": "On",
+              "Tint": "1,1,1,1"
+            }
+          ],
+          "Children": []
+        },
+        {
+          "__guid": "2edf908d-fbd2-4559-9013-4ab950ffb061",
+          "__version": 2,
+          "Flags": 0,
+          "Name": "Visual_Leg",
+          "Position": "-59.25,-0,-0",
+          "Rotation": "0,0,1,0.00000005960466",
+          "Scale": "0.025,0.025,0.5",
+          "Tags": "",
+          "Enabled": true,
+          "NetworkMode": 2,
+          "NetworkFlags": 0,
+          "NetworkOrphaned": 0,
+          "NetworkTransmit": true,
+          "OwnerTransfer": 1,
+          "Components": [
+            {
+              "__type": "Sandbox.ModelRenderer",
+              "__guid": "8bfa882f-6be9-47f3-9612-6c63567e00c7",
+              "__enabled": true,
+              "Flags": 0,
+              "BodyGroups": 18446744073709551615,
+              "CreateAttachments": false,
+              "LodOverride": null,
+              "MaterialGroup": null,
+              "MaterialOverride": null,
+              "Materials": null,
+              "Model": "models/cylinder.vmdl",
+              "OnComponentDestroy": null,
+              "OnComponentDisabled": null,
+              "OnComponentEnabled": null,
+              "OnComponentFixedUpdate": null,
+              "OnComponentStart": null,
+              "OnComponentUpdate": null,
+              "RenderOptions": {
+                "GameLayer": true,
+                "OverlayLayer": false,
+                "BloomLayer": false,
+                "AfterUILayer": false
+              },
+              "RenderType": "On",
+              "Tint": "1,1,1,1"
+            }
+          ],
+          "Children": []
+        },
+        {
+          "__guid": "7a1ac56f-a0d9-4908-bed6-eb68e309e1b2",
+          "__version": 2,
+          "Flags": 0,
+          "Name": "Visual_Leg",
+          "Position": "59.25,0,0",
+          "Rotation": "0,0,1,0.00000005960466",
+          "Scale": "0.025,0.025,0.5",
+          "Tags": "",
+          "Enabled": true,
+          "NetworkMode": 2,
+          "NetworkFlags": 0,
+          "NetworkOrphaned": 0,
+          "NetworkTransmit": true,
+          "OwnerTransfer": 1,
+          "Components": [
+            {
+              "__type": "Sandbox.ModelRenderer",
+              "__guid": "ac3ea853-ddc5-45f9-964a-cbf5fd1f721d",
+              "__enabled": true,
+              "Flags": 0,
+              "BodyGroups": 18446744073709551615,
+              "CreateAttachments": false,
+              "LodOverride": null,
+              "MaterialGroup": null,
+              "MaterialOverride": null,
+              "Materials": null,
+              "Model": "models/cylinder.vmdl",
+              "OnComponentDestroy": null,
+              "OnComponentDisabled": null,
+              "OnComponentEnabled": null,
+              "OnComponentFixedUpdate": null,
+              "OnComponentStart": null,
+              "OnComponentUpdate": null,
+              "RenderOptions": {
+                "GameLayer": true,
+                "OverlayLayer": false,
+                "BloomLayer": false,
+                "AfterUILayer": false
+              },
+              "RenderType": "On",
+              "Tint": "1,1,1,1"
+            }
+          ],
+          "Children": []
+        }
+      ]
+    },
+    {
+      "__guid": "ed15ce91-38d7-45eb-9c9b-ff8ce8cec760",
+      "__version": 2,
+      "Flags": 0,
+      "Name": "InvisibleGrind (6)",
+      "Position": "-324.534,753.3687,2.363207",
+      "Rotation": "0,0,-0.9999999,0.00000005960464",
+      "Scale": "1,1,1",
+      "Tags": "",
+      "Enabled": true,
+      "NetworkMode": 2,
+      "NetworkFlags": 0,
+      "NetworkOrphaned": 0,
+      "NetworkTransmit": true,
+      "OwnerTransfer": 1,
+      "Components": [
+        {
+          "__type": "ProceduralRail",
+          "__guid": "717be75e-6e68-4c17-93fe-ed5cd53c6f2d",
+          "__enabled": true,
+          "Flags": 0,
+          "CylinderModel": "models/cylinder.vmdl",
+          "Height": 30,
+          "Length": 120,
+          "OnComponentDestroy": null,
+          "OnComponentDisabled": null,
+          "OnComponentEnabled": null,
+          "OnComponentFixedUpdate": null,
+          "OnComponentStart": null,
+          "OnComponentUpdate": null,
+          "Thickness": 0.025
+        }
+      ],
+      "Children": [
+        {
+          "__guid": "3efccd01-0bfd-4b63-849a-8b487dfdc08b",
+          "__version": 2,
+          "Flags": 0,
+          "Name": "Visual_Pipe",
+          "Position": "-60,0,30",
+          "Rotation": "0,0.7071068,0,0.7071068",
+          "Scale": "0.025,0.025,2",
+          "Tags": "",
+          "Enabled": true,
+          "NetworkMode": 2,
+          "NetworkFlags": 0,
+          "NetworkOrphaned": 0,
+          "NetworkTransmit": true,
+          "OwnerTransfer": 1,
+          "Components": [
+            {
+              "__type": "Sandbox.ModelRenderer",
+              "__guid": "429c4779-836e-455a-a3d6-f2a20e7462d5",
+              "__enabled": true,
+              "Flags": 0,
+              "BodyGroups": 18446744073709551615,
+              "CreateAttachments": false,
+              "LodOverride": null,
+              "MaterialGroup": null,
+              "MaterialOverride": null,
+              "Materials": null,
+              "Model": "models/cylinder.vmdl",
+              "OnComponentDestroy": null,
+              "OnComponentDisabled": null,
+              "OnComponentEnabled": null,
+              "OnComponentFixedUpdate": null,
+              "OnComponentStart": null,
+              "OnComponentUpdate": null,
+              "RenderOptions": {
+                "GameLayer": true,
+                "OverlayLayer": false,
+                "BloomLayer": false,
+                "AfterUILayer": false
+              },
+              "RenderType": "On",
+              "Tint": "1,1,1,1"
+            }
+          ],
+          "Children": []
+        },
+        {
+          "__guid": "63b7266c-6c77-45d4-938e-6e72ce9e867c",
+          "__version": 2,
+          "Flags": 0,
+          "Name": "Visual_Leg",
+          "Position": "-59.25,-0,-0",
+          "Rotation": "0,0,1,0.00000005960466",
+          "Scale": "0.025,0.025,0.5",
+          "Tags": "",
+          "Enabled": true,
+          "NetworkMode": 2,
+          "NetworkFlags": 0,
+          "NetworkOrphaned": 0,
+          "NetworkTransmit": true,
+          "OwnerTransfer": 1,
+          "Components": [
+            {
+              "__type": "Sandbox.ModelRenderer",
+              "__guid": "85aa9b0b-6955-4584-b38e-030b31733b3a",
+              "__enabled": true,
+              "Flags": 0,
+              "BodyGroups": 18446744073709551615,
+              "CreateAttachments": false,
+              "LodOverride": null,
+              "MaterialGroup": null,
+              "MaterialOverride": null,
+              "Materials": null,
+              "Model": "models/cylinder.vmdl",
+              "OnComponentDestroy": null,
+              "OnComponentDisabled": null,
+              "OnComponentEnabled": null,
+              "OnComponentFixedUpdate": null,
+              "OnComponentStart": null,
+              "OnComponentUpdate": null,
+              "RenderOptions": {
+                "GameLayer": true,
+                "OverlayLayer": false,
+                "BloomLayer": false,
+                "AfterUILayer": false
+              },
+              "RenderType": "On",
+              "Tint": "1,1,1,1"
+            }
+          ],
+          "Children": []
+        },
+        {
+          "__guid": "9bc6b588-3f8d-4b3d-a8e9-b4a3040d9611",
+          "__version": 2,
+          "Flags": 0,
+          "Name": "Visual_Leg",
+          "Position": "59.25,0,0",
+          "Rotation": "0,0,1,0.00000005960466",
+          "Scale": "0.025,0.025,0.5",
+          "Tags": "",
+          "Enabled": true,
+          "NetworkMode": 2,
+          "NetworkFlags": 0,
+          "NetworkOrphaned": 0,
+          "NetworkTransmit": true,
+          "OwnerTransfer": 1,
+          "Components": [
+            {
+              "__type": "Sandbox.ModelRenderer",
+              "__guid": "6f197d3a-3186-42a1-983f-fa03f39f2069",
+              "__enabled": true,
+              "Flags": 0,
+              "BodyGroups": 18446744073709551615,
+              "CreateAttachments": false,
+              "LodOverride": null,
+              "MaterialGroup": null,
+              "MaterialOverride": null,
+              "Materials": null,
+              "Model": "models/cylinder.vmdl",
+              "OnComponentDestroy": null,
+              "OnComponentDisabled": null,
+              "OnComponentEnabled": null,
+              "OnComponentFixedUpdate": null,
+              "OnComponentStart": null,
+              "OnComponentUpdate": null,
+              "RenderOptions": {
+                "GameLayer": true,
+                "OverlayLayer": false,
+                "BloomLayer": false,
+                "AfterUILayer": false
+              },
+              "RenderType": "On",
+              "Tint": "1,1,1,1"
+            }
+          ],
+          "Children": []
+        }
+      ]
+    },
+    {
+      "__guid": "d61a0399-98ef-43b1-a8be-bd6a8cb38b0f",
+      "__version": 2,
+      "Flags": 0,
+      "Name": "InvisibleGrind (7)",
+      "Position": "-386.3907,447.6824,2.363207",
+      "Rotation": "0,0,-0.7071068,-0.7071066",
+      "Scale": "1,1,1",
+      "Tags": "",
+      "Enabled": true,
+      "NetworkMode": 2,
+      "NetworkFlags": 0,
+      "NetworkOrphaned": 0,
+      "NetworkTransmit": true,
+      "OwnerTransfer": 1,
+      "Components": [
+        {
+          "__type": "ProceduralRail",
+          "__guid": "2449fc64-5d38-4ba2-bb00-21d43ee4b0e4",
+          "__enabled": true,
+          "Flags": 0,
+          "CylinderModel": "models/cylinder.vmdl",
+          "Height": 30,
+          "Length": 145,
+          "OnComponentDestroy": null,
+          "OnComponentDisabled": null,
+          "OnComponentEnabled": null,
+          "OnComponentFixedUpdate": null,
+          "OnComponentStart": null,
+          "OnComponentUpdate": null,
+          "Thickness": 0.025
+        }
+      ],
+      "Children": [
+        {
+          "__guid": "a5a5d719-6cf8-456d-b1da-2cdf79debefb",
+          "__version": 2,
+          "Flags": 0,
+          "Name": "Visual_Pipe",
+          "Position": "-72.5,0,30",
+          "Rotation": "0,0.7071068,0,0.7071068",
+          "Scale": "0.025,0.025,2.416667",
+          "Tags": "",
+          "Enabled": true,
+          "NetworkMode": 2,
+          "NetworkFlags": 0,
+          "NetworkOrphaned": 0,
+          "NetworkTransmit": true,
+          "OwnerTransfer": 1,
+          "Components": [
+            {
+              "__type": "Sandbox.ModelRenderer",
+              "__guid": "ec453ad1-02da-47a2-81fc-2137f33728d5",
+              "__enabled": true,
+              "Flags": 0,
+              "BodyGroups": 18446744073709551615,
+              "CreateAttachments": false,
+              "LodOverride": null,
+              "MaterialGroup": null,
+              "MaterialOverride": null,
+              "Materials": null,
+              "Model": "models/cylinder.vmdl",
+              "OnComponentDestroy": null,
+              "OnComponentDisabled": null,
+              "OnComponentEnabled": null,
+              "OnComponentFixedUpdate": null,
+              "OnComponentStart": null,
+              "OnComponentUpdate": null,
+              "RenderOptions": {
+                "GameLayer": true,
+                "OverlayLayer": false,
+                "BloomLayer": false,
+                "AfterUILayer": false
+              },
+              "RenderType": "On",
+              "Tint": "1,1,1,1"
+            }
+          ],
+          "Children": []
+        },
+        {
+          "__guid": "4ca3d99a-6702-4b0e-b06b-6e5aa68abc6d",
+          "__version": 2,
+          "Flags": 0,
+          "Name": "Visual_Leg",
+          "Position": "-71.75,-0,-0",
+          "Rotation": "-0,0,0.707107,-0.7071068",
+          "Scale": "0.025,0.025,0.5",
+          "Tags": "",
+          "Enabled": true,
+          "NetworkMode": 2,
+          "NetworkFlags": 0,
+          "NetworkOrphaned": 0,
+          "NetworkTransmit": true,
+          "OwnerTransfer": 1,
+          "Components": [
+            {
+              "__type": "Sandbox.ModelRenderer",
+              "__guid": "4ff89f3b-2032-4141-a2a5-f2d684dc9a7d",
+              "__enabled": true,
+              "Flags": 0,
+              "BodyGroups": 18446744073709551615,
+              "CreateAttachments": false,
+              "LodOverride": null,
+              "MaterialGroup": null,
+              "MaterialOverride": null,
+              "Materials": null,
+              "Model": "models/cylinder.vmdl",
+              "OnComponentDestroy": null,
+              "OnComponentDisabled": null,
+              "OnComponentEnabled": null,
+              "OnComponentFixedUpdate": null,
+              "OnComponentStart": null,
+              "OnComponentUpdate": null,
+              "RenderOptions": {
+                "GameLayer": true,
+                "OverlayLayer": false,
+                "BloomLayer": false,
+                "AfterUILayer": false
+              },
+              "RenderType": "On",
+              "Tint": "1,1,1,1"
+            }
+          ],
+          "Children": []
+        },
+        {
+          "__guid": "0c823e19-1f66-4021-a0a5-ec750f211a94",
+          "__version": 2,
+          "Flags": 0,
+          "Name": "Visual_Leg",
+          "Position": "71.75,0,0",
+          "Rotation": "-0,0,0.707107,-0.7071068",
+          "Scale": "0.025,0.025,0.5",
+          "Tags": "",
+          "Enabled": true,
+          "NetworkMode": 2,
+          "NetworkFlags": 0,
+          "NetworkOrphaned": 0,
+          "NetworkTransmit": true,
+          "OwnerTransfer": 1,
+          "Components": [
+            {
+              "__type": "Sandbox.ModelRenderer",
+              "__guid": "270fb067-7521-45c3-8f66-c0cf577a6d57",
               "__enabled": true,
               "Flags": 0,
               "BodyGroups": 18446744073709551615,
@@ -3418,7 +4532,7 @@
       ],
       "Children": [
         {
-          "__guid": "2423756b-c934-4f44-83df-4acc554a6f65",
+          "__guid": "ddb03067-94ea-46fc-a0bc-f8ecf82fa318",
           "__version": 2,
           "Flags": 0,
           "Name": "Visual_Pipe",
@@ -3435,7 +4549,7 @@
           "Components": [
             {
               "__type": "Sandbox.ModelRenderer",
-              "__guid": "99cca433-88bb-4644-99f2-da589e21c4c5",
+              "__guid": "8b22ce59-bc40-4393-aa2d-cc51c1c27009",
               "__enabled": true,
               "Flags": 0,
               "BodyGroups": 18446744073709551615,
@@ -3464,7 +4578,7 @@
           "Children": []
         },
         {
-          "__guid": "c3fe5bc2-097b-4fab-ba86-c01666a1ecc6",
+          "__guid": "aa683682-c481-48b9-8d55-348455356a2d",
           "__version": 2,
           "Flags": 0,
           "Name": "Visual_Leg",
@@ -3481,7 +4595,7 @@
           "Components": [
             {
               "__type": "Sandbox.ModelRenderer",
-              "__guid": "2dd0d044-6156-4a65-9fa3-00a6de5d89d6",
+              "__guid": "1c18c629-9e1b-4657-b82a-af4220a47f7a",
               "__enabled": true,
               "Flags": 0,
               "BodyGroups": 18446744073709551615,
@@ -3510,7 +4624,7 @@
           "Children": []
         },
         {
-          "__guid": "b8a205e7-bdbd-4709-9cfa-80b5af67be50",
+          "__guid": "e26fad39-cd31-4880-ade6-54c82795f94d",
           "__version": 2,
           "Flags": 0,
           "Name": "Visual_Leg",
@@ -3527,7 +4641,7 @@
           "Components": [
             {
               "__type": "Sandbox.ModelRenderer",
-              "__guid": "be9cc219-3b4a-4548-a6e3-80ea39751fe7",
+              "__guid": "a1cfa79a-f772-4cad-8b2b-de90a164426b",
               "__enabled": true,
               "Flags": 0,
               "BodyGroups": 18446744073709551615,
@@ -4083,7 +5197,7 @@
     "GameObjectSystems": {
       "Sandbox.Clutter.ClutterGridSystem": {
         "Storage": {
-          "$blob": "2a61c65a-9fa4-4e0b-8055-958f98e68289"
+          "$blob": "641cfb1e-862f-4b38-8e49-9f24525fb810"
         }
       },
       "Sandbox.MovieMaker.MovieRecorderSystem": {
@@ -4102,7 +5216,6 @@
     "debelizmik.sentry_turret#33214",
     "facepunch.concrete_damaged#116217",
     "fish.gt_big_crate#89786",
-    "greg.skate_default#31556",
     "jammie.skatewood_01#43447",
     "polyhaven.barrel_03#132133",
     "semxy.bowieceiling#24051",

@@ -138,8 +138,20 @@ public sealed partial class SkaterController : Component
 	private bool isSwitch = false;
 	public bool IsSwitch => isSwitch;
 
+	// Skinned renderer — resolved from SkaterVisualModel on start; drives animgraph parameters.
+	private SkinnedModelRenderer _skaterRenderer;
+
 	// Bail visual — drives the forward-flop pitch animation
 	private float _bailVisualPitch = 0f;
+
+	// Head tracking — local-space look vector frozen at takeoff so head spins with body in air
+	private Vector3 _frozenLookLocal = Vector3.Zero;
+
+	// Crouch blend — driven by jump-hold input, feeds crouch_amount animgraph parameter
+	private float _currentCrouchWeight = 0f;
+
+	// Model yaw offset — default 0° for Mixamo anims, only idle needs 90° sidestance.
+	private float _animModelYaw = 0f;
 
 	// Board trick spin — roll for flips, yaw for shuv-its
 	private float _currentBoardRoll = 0f;
@@ -151,6 +163,9 @@ public sealed partial class SkaterController : Component
 	private float _airSteerTimer = 0f;
 	[Property] public float AirSpinDelay { get; set; } = 0.15f;    // Seconds stick must be held before air spin begins
 	[Property] public float FlipTrickSpeed { get; set; } = 12f;    // How fast board lerps to target rotation (higher = snappier)
+	[Property] public float MixamoHeightOffset { get; set; } = 0f; // Z offset for non-idle Mixamo anims — tune in editor until feet sit on board
+	private Vector3 _visualBaseLocalPos;
+	private Vector3 _boardRigBaseLocalPos;
 
 	// Track last surface angle to prevent bad air leveling on steep ramps
 	private float lastSurfaceAngle = 0f;
@@ -161,7 +176,8 @@ public sealed partial class SkaterController : Component
 	// Grind state
 	private ProceduralRail _activeRail = null;
 	private Vector3 _grindRailDir = Vector3.Zero;
-	internal bool _cameFromGrind = false; // set by GrindState.OnExit; read+cleared by AirState.OnEnter
+	internal bool _cameFromGrind = false;         // set by GrindState.OnExit; read+cleared by AirState.OnEnter
+	internal bool _grindJumpedWithSpin = false;   // jump pressed while steer held during grind → skip neutral-stick gate
 	private float _grindSnapCooldown = 0f;  // blocks re-snap after grind exit (prevents end-of-rail speed accumulation)
 
 	// Grind balance state — inverted pendulum
@@ -231,6 +247,11 @@ public sealed partial class SkaterController : Component
 		realRotation = GameObject.WorldRotation;
 		_spawnPosition = GameObject.WorldPosition;
 		_spawnRotation = GameObject.WorldRotation;
+		_skaterRenderer = SkaterVisualModel?.Components.Get<SkinnedModelRenderer>( true );
+		if ( SkaterVisualModel != null )
+			_visualBaseLocalPos = SkaterVisualModel.LocalPosition;
+		if ( BoardRig != null )
+			_boardRigBaseLocalPos = BoardRig.LocalPosition;
 	}
 
 	void Respawn()
@@ -351,39 +372,40 @@ public sealed partial class SkaterController : Component
 }
 			else if ( CurrentState == SkaterState.Grind )
 			{
-				// Grind lean — roll (side-to-side tilt)
+				// Grind lean — left/right tilt. Forward-facing model uses Pitch for side-to-side.
 				_bailVisualPitch = 0f;
+				_animModelYaw = MathX.Lerp( _animModelYaw, 0f, Time.Delta * 10f );
 				float leanRoll = GrindLeanNormalized * LeanVisualAngle;
 				if ( BoardRig != null )
 					BoardRig.LocalRotation = Rotation.FromRoll( leanRoll );
 				SkaterVisualModel.WorldRotation = realRotation
 					* Rotation.FromRoll( leanRoll * 0.3f )
-					* Rotation.FromYaw( switchYaw + 90f );
+					* Rotation.FromYaw( switchYaw + _animModelYaw );
 			}
 			else if ( CurrentState == SkaterState.Manual )
 			{
-				// Manual lean — pitch (front-to-back) with base wheelie offset.
-				// Positive pitch = nose down (s&box bail convention).
-				// Regular manual: nose up = negative base. Nose manual: nose down = positive base.
+				// Manual lean — front/back tilt. Forward-facing model uses Roll for front-to-back.
+				// Nose manual tilts forward (positive), regular manual tilts back (negative).
 				_bailVisualPitch = 0f;
+				_animModelYaw = MathX.Lerp( _animModelYaw, 0f, Time.Delta * 10f );
 				float basePitch = _isNoseManual ? -ManualBasePitch : ManualBasePitch;
 				float leanPitch = basePitch + ManualLeanNormalized * LeanVisualAngle;
 				if ( BoardRig != null )
-					BoardRig.LocalRotation = Rotation.FromRoll( leanPitch );
+					BoardRig.LocalRotation = Rotation.FromPitch( leanPitch );
 				SkaterVisualModel.WorldRotation = realRotation
-					* Rotation.FromRoll( leanPitch * 0.3f )
-					* Rotation.FromYaw( switchYaw + 90f );
+					* Rotation.FromPitch( leanPitch * 0.3f )
+					* Rotation.FromYaw( switchYaw + _animModelYaw );
 			}
 			else if ( !isGrounded )
 			{
 				_bailVisualPitch = 0f;
-				// switchYaw offsets the spin origin so a jump from switch starts visually correct
-				SkaterVisualModel.WorldRotation = realRotation * Rotation.FromYaw( accumulatedAirSpin + switchYaw + 90f );
+				_animModelYaw = MathX.Lerp( _animModelYaw, 0f, Time.Delta * 10f );
+				SkaterVisualModel.WorldRotation = realRotation * Rotation.FromYaw( accumulatedAirSpin + switchYaw + _animModelYaw );
 				_currentBoardRoll = _currentBoardRoll.LerpTo( _targetBoardRoll, Time.Delta * FlipTrickSpeed );
 				_currentBoardYaw = _currentBoardYaw.LerpTo( _targetBoardYaw, Time.Delta * FlipTrickSpeed );
 				if ( BoardRig != null )
 				{
-					BoardRig.LocalRotation = Rotation.FromYaw( _currentBoardYaw ) * Rotation.FromPitch( _currentBoardRoll );
+					BoardRig.LocalRotation = Rotation.FromYaw( _currentBoardYaw ) * Rotation.FromRoll( _currentBoardRoll );
 				}
 			}
 			else
@@ -393,9 +415,66 @@ public sealed partial class SkaterController : Component
 				_targetBoardRoll = 0f;
 				_currentBoardYaw = 0f;
 				_targetBoardYaw = 0f;
-				SkaterVisualModel.WorldRotation = realRotation * Rotation.FromYaw( switchYaw + 90f );
-				if ( BoardRig != null ) BoardRig.LocalRotation = Rotation.Identity;
+				// Only idle needs 90° sidestance; everything else is 0° (Mixamo forward-facing).
+				float targetModelYaw = velocity.Length > 10f ? 0f : 90f;
+				_animModelYaw = MathX.Lerp( _animModelYaw, targetModelYaw, Time.Delta * 10f );
+				SkaterVisualModel.WorldRotation = realRotation * Rotation.FromYaw( switchYaw + _animModelYaw );
+				// Counter-rotate the board only when idle rotates the body.
+				if ( BoardRig != null ) BoardRig.LocalRotation = Rotation.FromYaw( -_animModelYaw );
 			}
+		}
+
+		// Height offset — idle sits perfectly, Mixamo anims need a vertical nudge.
+		// BoardRig is a child of SkaterVisualModel so counter-move it to keep the board in place.
+		if ( SkaterVisualModel != null )
+		{
+			bool isIdle = isGrounded && velocity.Length <= 10f;
+			bool isAirborne = CurrentState == SkaterState.Air;
+			float heightOffset = ( isIdle || isAirborne ) ? 0f : MixamoHeightOffset;
+			SkaterVisualModel.LocalPosition = _visualBaseLocalPos + Vector3.Up * heightOffset;
+			if ( BoardRig != null && CurrentState != SkaterState.Bail )
+				BoardRig.LocalPosition = _boardRigBaseLocalPos + Vector3.Down * heightOffset;
+		}
+
+		// Head tracking: camera-follow on ground, frozen look-at-board in air.
+		// While grounded: display camera-forward, but pre-bake the air pose (down+forward)
+		// so the frozen value is already tilted down the instant he leaves the ground.
+		if ( _skaterRenderer != null && Scene.Camera != null )
+		{
+			bool isIdle = isGrounded && velocity.Length <= 10f;
+			if ( isGrounded )
+			{
+				// Display: normal camera-follow
+				Vector3 worldLookPos = Scene.Camera.WorldPosition + Scene.Camera.WorldRotation.Forward * 500f;
+				Vector3 localLookPos = _skaterRenderer.GameObject.Transform.World.PointToLocal( worldLookPos );
+				_skaterRenderer.Set( "look_at", localLookPos );
+
+				// Pre-bake the air pose with the down offset so it's ready at takeoff.
+				Vector3 airWorldPos = Scene.Camera.WorldPosition + Scene.Camera.WorldRotation.Forward * 300f + Vector3.Down * 50f;
+				_frozenLookLocal = _skaterRenderer.GameObject.Transform.World.PointToLocal( airWorldPos );
+			}
+			else
+			{
+				// In air: replay the frozen local value — spins naturally with the body.
+				_skaterRenderer.Set( "look_at", _frozenLookLocal );
+			}
+			_skaterRenderer.Set( "look_at_weight", isIdle ? 0.0f : 1.0f );
+		}
+
+		// Crouch blend + state machine switches.
+		if ( _skaterRenderer != null )
+		{
+			// State machine params
+			_skaterRenderer.Set( "is_moving", velocity.Length > 10f );
+			_skaterRenderer.Set( "is_charging", Input.Down( "Jump" ) && isGrounded );
+			_skaterRenderer.Set( "is_grounded", isGrounded );
+			_skaterRenderer.Set( "is_grinding", CurrentState == SkaterState.Grind );
+			_skaterRenderer.Set( "is_manual", CurrentState == SkaterState.Manual );
+
+			// Crouch blend — hold Jump to squat, release to stand.
+			float targetCrouch = Input.Down( "Jump" ) && isGrounded ? 1.0f : 0.0f;
+			_currentCrouchWeight = MathX.Lerp( _currentCrouchWeight, targetCrouch, Time.Delta * 15f );
+			_skaterRenderer.Set( "crouch_amount", _currentCrouchWeight );
 		}
 	}
 

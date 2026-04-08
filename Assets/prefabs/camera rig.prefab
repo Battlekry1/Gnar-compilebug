@@ -1,0 +1,100 @@
+{
+  "RootObject": {
+    "__guid": "884d4c69-fdd6-47a9-91d6-2589958440bc",
+    "__version": 2,
+    "Flags": 0,
+    "Name": "Camera Rig",
+    "Position": "0,0,0",
+    "Rotation": "0,0,0,1",
+    "Scale": "1,1,1",
+    "Tags": "",
+    "Enabled": true,
+    "NetworkMode": 2,
+    "NetworkFlags": 0,
+    "NetworkOrphaned": 0,
+    "NetworkTransmit": true,
+    "OwnerTransfer": 1,
+    "Components": [
+      {
+        "__type": "Gnar.SkaterCamera",
+        "__guid": "96f37d39-6eca-4783-b423-729a4a9033e9",
+        "__enabled": true,
+        "Flags": 0,
+        "CollisionRadius": 15,
+        "FollowSpeed": 5,
+        "MinCameraDistance": 15,
+        "OnComponentDestroy": null,
+        "OnComponentDisabled": null,
+        "OnComponentEnabled": null,
+        "OnComponentFixedUpdate": null,
+        "OnComponentStart": null,
+        "OnComponentUpdate": null,
+        "OrbitDistance": 15,
+        "OrbitHeight": 25,
+        "RotationSpeed": 3,
+        "SideFeelerRadius": 15,
+        "Target": {
+          "_type": "gameobject",
+          "go": "9c90cc1b-3d78-4d6e-9056-632bca2102dc"
+        }
+      }
+    ],
+    "Children": [
+      {
+        "__guid": "40b8ddc9-c928-4053-8bde-2cba52f69e7e",
+        "__version": 2,
+        "Flags": 0,
+        "Name": "Main Camera",
+        "Position": "-133.4605,15.29718,58.69693",
+        "Rotation": "0,0.1305264,0,0.9914449",
+        "Scale": "1,1,1",
+        "Tags": "",
+        "Enabled": true,
+        "NetworkMode": 2,
+        "NetworkFlags": 0,
+        "NetworkOrphaned": 0,
+        "NetworkTransmit": true,
+        "OwnerTransfer": 1,
+        "Components": [
+          {
+            "__type": "Sandbox.CameraComponent",
+            "__guid": "a0887d5c-d661-414a-a07b-4c7ea353e795",
+            "__enabled": true,
+            "Flags": 0,
+            "BackgroundColor": "0.33333,0.46275,0.52157,1",
+            "ClearFlags": "All",
+            "EnablePostProcessing": true,
+            "FieldOfView": 60,
+            "FovAxis": "Horizontal",
+            "IsMainCamera": true,
+            "OnComponentDestroy": null,
+            "OnComponentDisabled": null,
+            "OnComponentEnabled": null,
+            "OnComponentFixedUpdate": null,
+            "OnComponentStart": null,
+            "OnComponentUpdate": null,
+            "Orthographic": false,
+            "OrthographicHeight": 1204,
+            "PostProcessAnchor": null,
+            "Priority": 1,
+            "RenderExcludeTags": "",
+            "RenderTags": "",
+            "RenderTexture": null,
+            "TargetEye": "None",
+            "Viewport": "0,0,1,1",
+            "ZFar": 10000,
+            "ZNear": 10
+          }
+        ],
+        "Children": []
+      }
+    ]
+  },
+  "ResourceVersion": 2,
+  "ShowInMenu": false,
+  "MenuPath": null,
+  "MenuIcon": null,
+  "DontBreakAsTemplate": false,
+  "__references": [],
+  "__version": 2
+}
