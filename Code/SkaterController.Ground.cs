@@ -44,6 +44,21 @@ public partial class SkaterController
 				return;
 			}
 
+			// ── THUG COMPASS (Continuous Stance Correction) ──────────────────────────────
+			// Mirrors flip_if_skating_backwards() from SkaterCorePhysicsComponent.cpp.
+			// Runs every ground frame — stance is never computed at landing, only here.
+			// Uses full 3D vectors so it works on steep transitions (not just flat ground).
+			if ( ctx.velocity.Length > 10f )
+			{
+				Vector3 boardForward = ctx.realRotation.Forward.Normal;
+				Vector3 travelDir    = ctx.velocity.Normal;
+				if ( Vector3.Dot( boardForward, travelDir ) < -0.5f )
+				{
+					ctx.isSwitch     = !ctx.isSwitch;
+					ctx.realRotation *= Rotation.FromYaw( 180f );
+				}
+			}
+
 			// ── 0. MANUAL SEQUENCE DETECTION (Down→Up = Manual, Up→Down = Nose Manual) ──
 			ctx._directionInputTimer += Time.Delta;
 

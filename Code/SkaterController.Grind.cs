@@ -51,6 +51,10 @@ public partial class SkaterController : Component
                 _activeRail = closestRail;
                 _grindRailDir = railTangent * sign;
 
+                // Bake the air spin so we know if the skater landed on the rail backward.
+                realRotation = realRotation * Rotation.FromYaw( accumulatedAirSpin );
+                accumulatedAirSpin = 0f;
+
                 // Snap skater to rail (board sits grindSnapHeight below rail centreline).
                 GameObject.WorldPosition = snapPoint + (Vector3.Up * grindSnapHeight);
 
@@ -161,6 +165,20 @@ public partial class SkaterController : Component
 
         public void OnFixedUpdate( SkaterController ctx )
         {
+            // ── THUG COMPASS (Continuous Stance Correction) ──────────────────────────────
+            // Grind velocity is locked to the rail, so the dot product perfectly detects
+            // if the baked realRotation is pointing opposite to travel.
+            if ( ctx.velocity.Length > 10f )
+            {
+                Vector3 boardForward = ctx.realRotation.Forward.Normal;
+                Vector3 travelDir    = ctx.velocity.Normal;
+                if ( Vector3.Dot( boardForward, travelDir ) < -0.5f )
+                {
+                    ctx.isSwitch     = !ctx.isSwitch;
+                    ctx.realRotation *= Rotation.FromYaw( 180f );
+                }
+            }
+
             // Jump out — direct press, no charge cycle needed.
             if ( Input.Pressed( "Jump" ) )
             {

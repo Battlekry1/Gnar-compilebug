@@ -317,48 +317,28 @@ public partial class SkaterController
 				}
 			}
 
-			// ── SWITCH / FAKIE STANCE DETECTION ──────────────────────────────────────
-			// Total effective spin = accumulated air spin + the 180° offset from starting
-			// in switch stance. The SIGNED dot of total-board-forward vs velocity tells
-			// us whether we're nose-forward (regular) or tail-forward (switch/fakie).
-			// abs(dot) was already >= BailAlignmentThreshold by this point, so we know
-			// the board is aligned — now we just determine which end is pointing where.
-			if ( moveDirHoriz.Length > 10f )
-			{
-				float    switchOffsetDeg = ctx.isSwitch ? 180f : 0f;
-				Rotation totalSpinRot    = ctx.realRotation * Rotation.FromYaw( ctx.accumulatedAirSpin + switchOffsetDeg );
-				Vector3  boardNose       = totalSpinRot.Forward.WithZ( 0 );
-				if ( boardNose.Length > 0.01f )
-				{
-					ctx.isSwitch = Vector3.Dot( boardNose.Normal, moveDirHoriz.Normal ) < 0;
-					Log.Info( $"[STANCE] {( ctx.isSwitch ? "SWITCH" : "REGULAR" )} | spin={ctx.accumulatedAirSpin:F0}° + offset={switchOffsetDeg:F0}°" );
-				}
-			}
-
 			// 1. Scrub into-surface velocity component.
 			ctx.velocity -= groundTrace.Normal * ctx.velocity.Dot( groundTrace.Normal );
 
-			// 2. Align board to landing momentum direction.
+			// 2. ALWAYS bake the air spin into the physical board upon landing.
+			// This ensures that a 180° spin on flat ground physically rotates realRotation,
+			// so the GroundState Compass can detect backward travel on the very next frame.
+			ctx.realRotation = ctx.realRotation * Rotation.FromYaw( ctx.accumulatedAirSpin );
+
+			// 3. Tilt board to match landing surface (slopes only).
+			// Project the now-baked forward vector flush against the ramp surface.
 			if ( surfaceAngle > 10f )
 			{
-				Vector3 surfaceVelocity = preImpactVelocity - groundTrace.Normal * preImpactVelocity.Dot( groundTrace.Normal );
-				if ( surfaceVelocity.Length > 0.5f )
-				{
-					ctx.realRotation = Rotation.LookAt( surfaceVelocity.Normal, groundTrace.Normal );
-					// Log.Info( $"[LANDING] Velocity direction. SurfaceVel: {surfaceVelocity.Length:F2}" );
-				}
-				else
-				{
-					ctx.realRotation = Rotation.LookAt( ctx.realRotation.Forward.WithZ(0).Normal, groundTrace.Normal );
-					// Log.Info( "[LANDING] Low velocity — using current yaw." );
-				}
+				Vector3 flushNose = Vector3.VectorPlaneProject( ctx.realRotation.Forward, groundTrace.Normal ).Normal;
+				if ( flushNose.Length > 0.1f )
+					ctx.realRotation = Rotation.LookAt( flushNose, groundTrace.Normal );
 			}
 
-			// 3. Anti-sink snap.
-			ctx.GameObject.WorldPosition = groundTrace.HitPosition + groundTrace.Normal * 1f;
-
-			// 4. Clear air spin.
+			// 4. Clear air spin now that it belongs to the physical board.
 			ctx.accumulatedAirSpin = 0f;
+
+			// 5. Anti-sink snap.
+			ctx.GameObject.WorldPosition = groundTrace.HitPosition + groundTrace.Normal * 1f;
 
 			// 5. Snap visual model to new orientation.
 			ctx.snapRotation = true;
