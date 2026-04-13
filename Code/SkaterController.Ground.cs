@@ -75,7 +75,13 @@ public partial class SkaterController
 			if ( ctx.pushForward && !ctx.isRolling ) ctx.isRolling = true;
 
 			// ── 2. BRAKE ────────────────────────────────────────────────────────
-			if ( ctx.brake && ctx.velocity.Length > 0 )
+			// THUG: is_trying_to_brake() — braking is suppressed at speed when a side direction is
+			// also held. Pressing left/right + down at high speed redirects into a sharp turn instead.
+			bool isSteering    = Math.Abs( ctx.steer ) > 0.01f;
+			bool goingBackward = Vector3.Dot( ctx.velocity.Normal, ctx.realRotation.Forward ) < 0f;
+			bool tryingToBrake = ctx.brake
+				&& ( ctx.velocity.Length < ctx.SharpTurnBrakeBypassSpeed || !isSteering || goingBackward );
+			if ( tryingToBrake && ctx.velocity.Length > 0 )
 			{
 				float currentSpeed = ctx.velocity.Length;
 				currentSpeed -= ctx.BrakeForce * Time.Delta;
@@ -133,12 +139,30 @@ public partial class SkaterController
 			}
 
 			// ── 5. STEERING ─────────────────────────────────────────────────────
-			if ( Math.Abs( ctx.steer ) > 0.01f && ctx.velocity.Length > 10f )
+			// THUG: handle_ground_rotation() — two-speed system.
+			// Left/Right alone       = SteerSpeed       (Physics_Ground_Rotation)
+			// Left/Right + Down      = SharpSteerSpeed   (Physics_Ground_Sharp_Rotation)
+			// At speed < 10 in sharp mode, ramp in over 600ms (THUG: STOPPED_TURN_RAMP_TIME).
+			if ( Math.Abs( ctx.steer ) > 0.01f )
 			{
-				float turnAmount = ctx.steer * ctx.SteerSpeed * Time.Delta;
-				ctx.realRotation *= Rotation.FromYaw( turnAmount );
-				// Rotate velocity with the board (THPS trick)
-				ctx.velocity = Rotation.FromYaw( turnAmount ) * ctx.velocity;
+				bool sharpTurn = ctx.brake;
+				float baseRate = sharpTurn ? ctx.SharpSteerSpeed : ctx.SteerSpeed;
+
+				if ( sharpTurn && ctx.velocity.Length < 10f )
+				{
+					// Ease from 0 to full sharp-turn speed over 0.6s when nearly stopped
+					float ramp = Math.Min( ctx._steerHeldTime / 0.6f, 1f );
+					baseRate *= ramp;
+				}
+
+				// Normal turns skip when nearly stopped (no spinning in place); sharp turns always apply
+				bool canTurn = sharpTurn || ctx.velocity.Length > 10f;
+				if ( canTurn && baseRate > 0f )
+				{
+					float turnAmount = ctx.steer * baseRate * Time.Delta;
+					ctx.realRotation *= Rotation.FromYaw( turnAmount );
+					ctx.velocity = Rotation.FromYaw( turnAmount ) * ctx.velocity;
+				}
 			}
 
 			// ── 6. COYOTE + JUMP STATE RESET ────────────────────────────────────

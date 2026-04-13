@@ -9,82 +9,84 @@ public sealed partial class SkaterController : Component
 	protected Vector3 velocity = Vector3.Zero;
 
 	// Ground movement
-	[Property] public float Acceleration { get; set; } = 400f;
-	[Property] public float MaxSpeed { get; set; } = 450f;
-	[Property] public float SteerSpeed { get; set; } = 150f;
-	[Property] public float BrakeForce { get; set; } = 600f;
+	[Property, Group("01. Ground & Movement")] public float Acceleration { get; set; } = 400f;
+	[Property, Group("01. Ground & Movement")] public float MaxSpeed { get; set; } = 450f;
+	[Property, Group("01. Ground & Movement")] public float SteerSpeed { get; set; } = 150f;
+	[Property, Group("01. Ground & Movement")] public float SharpSteerSpeed { get; set; } = 250f;      // THUG: Physics_Ground_Sharp_Rotation — turn rate when brake+side held
+	[Property, Group("01. Ground & Movement")] public float SharpTurnBrakeBypassSpeed { get; set; } = 50f; // THUG: speed threshold above which brake is suppressed when steering
+	[Property, Group("01. Ground & Movement")] public float BrakeForce { get; set; } = 600f;
 	// How fast excess landing speed decays to MaxSpeed (THUG: Physics_Heavy_Air_Friction).
 	// Higher = snappier return to ground max. ~5 feels like 0.5s bleed from full crouch speed.
-	[Property] public float LandingDragRate { get; set; } = 5f;
+	[Property, Group("01. Ground & Movement")] public float LandingDragRate { get; set; } = 5f;
 
 	// Ollie (Jump) properties
-	[Property] public float CrouchAcceleration { get; set; } = 600f;
-	[Property] public float CrouchMaxSpeed { get; set; } = 700f;
-	[Property] public float JumpForce { get; set; } = 400f;
-	[Property] public float AirborneGravity { get; set; } = 750f; // Default world is ~800. Lower = floatier hangtime!
-	[Property] public float JumpStrengthMinimum { get; set; } = 0.75f;
-	[Property] public float JumpStrengthSpeed { get; set; } = 0.3f;
-	[Property] public float CoyoteTime { get; set; } = 0.4f;
+	[Property, Group("01. Ground & Movement")] public float CrouchAcceleration { get; set; } = 600f;
+	[Property, Group("01. Ground & Movement")] public float CrouchMaxSpeed { get; set; } = 700f;
+	[Property, Group("02. Air & Jumping")] public float JumpForce { get; set; } = 400f;
+	[Property, Group("02. Air & Jumping")] public float AirborneGravity { get; set; } = 750f; // Default world is ~800. Lower = floatier hangtime!
+	[Property, Group("02. Air & Jumping")] public float JumpStrengthMinimum { get; set; } = 0.75f;
+	[Property, Group("02. Air & Jumping")] public float JumpStrengthSpeed { get; set; } = 0.3f;
+	[Property, Group("02. Air & Jumping")] public float CoyoteTime { get; set; } = 0.4f;
 
 	// Surface alignment (Phase 1: Detection & Rotation)
-	[Property] public float SurfaceTraceDistance { get; set; } = 50f;
+	[Property, Group("03. Vert & Transition")] public float SurfaceTraceDistance { get; set; } = 50f;
 
 	// Phase 3 & 4: Vert/wall riding properties
-	[Property] public float VertMinAngle { get; set; } = 45f;
-	[Property] public float VertTraceDistance { get; set; } = 100f;
-	[Property] public float VertInsideOffset { get; set; } = 2f;
-	[Property] public float SpeedTransferMultiplier { get; set; } = 0.75f;
-	[Property] public float AirOutRotationSpeed { get; set; } = 1f;
-	[Property] public float AirSpinSpeed { get; set; } = 325f;
-
-	// Debug: Bullet time
-	[Property] public float BulletTimeScale { get; set; } = 0.2f;
+	[Property, Group("03. Vert & Transition")] public float VertMinAngle { get; set; } = 45f;
+	[Property, Group("03. Vert & Transition")] public float VertTraceDistance { get; set; } = 100f;
+	[Property, Group("03. Vert & Transition")] public float VertInsideOffset { get; set; } = 2f;
+	[Property, Group("03. Vert & Transition")] public float SpeedTransferMultiplier { get; set; } = 0.75f;
+	[Property, Group("03. Vert & Transition")] public float AirOutRotationSpeed { get; set; } = 1f;
+	[Property, Group("02. Air & Jumping")] public float AirSpinSpeed { get; set; } = 325f;
 
 	// Wall bounce properties
-	[Property] public float WallBounceAngleMultiplier { get; set; } = 0.5f; // How much to rotate away from wall
-	[Property] public float WallBounceDontSlowAngle { get; set; } = 25f; // Glancing hits below this angle don't slow you
-	[Property] public float WallBouncePushback { get; set; } = 0.1f; // 10% push away from wall
-	[Property] public float MinWallAngle { get; set; } = 60f; // Surface must be this steep to be considered a wall
+	[Property, Group("04. Wall Mechanics")] public float WallBounceAngleMultiplier { get; set; } = 0.5f; // How much to rotate away from wall
+	[Property, Group("04. Wall Mechanics")] public float WallBounceDontSlowAngle { get; set; } = 25f; // Glancing hits below this angle don't slow you
+	[Property, Group("04. Wall Mechanics")] public float WallBouncePushback { get; set; } = 0.1f; // 10% push away from wall
+	[Property, Group("04. Wall Mechanics")] public float MinWallAngle { get; set; } = 60f; // Surface must be this steep to be considered a wall
 
 	// Grind properties
-	[Property] public float GrindSpeedBoost { get; set; } = 120f;
-	[Property] public float GrindRailGravity { get; set; } = 400f;
-	[Property] public float GrindMinSpeed { get; set; } = 30f;
+	[Property, Group("05. Grind & Balance")] public float GrindSpeedBoost { get; set; } = 120f;
+	[Property, Group("05. Grind & Balance")] public float GrindRailGravity { get; set; } = 400f;
+	[Property, Group("05. Grind & Balance")] public float GrindMinSpeed { get; set; } = 30f;
 
 	// Balance meter — inverted pendulum parameters
-	[Property] public float LeanGravity { get; set; } = 0.003f;         // Pendulum self-reinforcement constant
-	[Property] public float InstabilityBase { get; set; } = 0.06f;      // Always-on instability floor
-	[Property] public float InstabilityRate { get; set; } = 0.008f;     // Instability growth per second of grind history
-	[Property] public float LeanBailAngle { get; set; } = 3000f;        // |lean| threshold that triggers bail
-	[Property] public float LeanAcceleration { get; set; } = 80f;       // Lean velocity delta per button press per second
-	[Property] public float LeanMinSpeed { get; set; } = 5f;            // Minimum drift velocity when no input
-	[Property] public float LeanRandomSpeed { get; set; } = 12f;        // Drift noise magnitude (no-input jitter)
-	[Property] public float SameRailAddTime { get; set; } = 2.0f;       // Penalty: seconds added when re-grinding same rail
-	[Property] public float FreshRailSubTime { get; set; } = 1.0f;      // Reward: seconds removed when hitting a fresh rail
-	[Property] public float LeanRepeatMult { get; set; } = 0.7f;        // Lean position carry-over fraction on re-entry
-	[Property] public float LeanDirRepeatMult { get; set; } = 1.3f;     // Lean velocity carry-over multiplier on re-entry
-	[Property] public float LeanDirRepeatMin { get; set; } = 20f;       // Minimum lean velocity magnitude after carry-over
-	[Property] public float CheeseInitial { get; set; } = 150f;         // Anti-cheese penalty initial value
-	[Property] public float CheeseDecayTime { get; set; } = 3.0f;       // Seconds for cheese to fully decay to zero
-	[Property] public float BalanceSafePeriod { get; set; } = 0.4f;     // Seconds of safe-period protection on grind entry
+	[Property, Group("05. Grind & Balance")] public float LeanGravity { get; set; } = 0.003f;         // Pendulum self-reinforcement constant
+	[Property, Group("05. Grind & Balance")] public float InstabilityBase { get; set; } = 0.06f;      // Always-on instability floor
+	[Property, Group("05. Grind & Balance")] public float InstabilityRate { get; set; } = 0.008f;     // Instability growth per second of grind history
+	[Property, Group("05. Grind & Balance")] public float LeanBailAngle { get; set; } = 3000f;        // |lean| threshold that triggers bail
+	[Property, Group("05. Grind & Balance")] public float LeanAcceleration { get; set; } = 80f;       // Lean velocity delta per button press per second
+	[Property, Group("05. Grind & Balance")] public float LeanMinSpeed { get; set; } = 5f;            // Minimum drift velocity when no input
+	[Property, Group("05. Grind & Balance")] public float LeanRandomSpeed { get; set; } = 12f;        // Drift noise magnitude (no-input jitter)
+	[Property, Group("05. Grind & Balance")] public float SameRailAddTime { get; set; } = 2.0f;       // Penalty: seconds added when re-grinding same rail
+	[Property, Group("05. Grind & Balance")] public float FreshRailSubTime { get; set; } = 1.0f;      // Reward: seconds removed when hitting a fresh rail
+	[Property, Group("05. Grind & Balance")] public float LeanRepeatMult { get; set; } = 0.7f;        // Lean position carry-over fraction on re-entry
+	[Property, Group("05. Grind & Balance")] public float LeanDirRepeatMult { get; set; } = 1.3f;     // Lean velocity carry-over multiplier on re-entry
+	[Property, Group("05. Grind & Balance")] public float LeanDirRepeatMin { get; set; } = 20f;       // Minimum lean velocity magnitude after carry-over
+	[Property, Group("05. Grind & Balance")] public float CheeseInitial { get; set; } = 150f;         // Anti-cheese penalty initial value
+	[Property, Group("05. Grind & Balance")] public float CheeseDecayTime { get; set; } = 3.0f;       // Seconds for cheese to fully decay to zero
+	[Property, Group("05. Grind & Balance")] public float BalanceSafePeriod { get; set; } = 0.4f;     // Seconds of safe-period protection on grind entry
 
 	// Visual lean tilt
-	[Property] public float LeanVisualAngle { get; set; } = 20f;        // Max tilt degrees at full lean (board gets full, body gets 30%)
-	[Property] public float ManualBasePitch { get; set; } = 15f;        // Base wheelie offset in degrees (nose up for manual, nose down for nose manual)
+	[Property, Group("05. Grind & Balance")] public float LeanVisualAngle { get; set; } = 20f;        // Max tilt degrees at full lean (board gets full, body gets 30%)
+	[Property, Group("06. Manuals")] public float ManualBasePitch { get; set; } = 15f;        // Base wheelie offset in degrees (nose up for manual, nose down for nose manual)
 
 	// Bail properties
-	[Property] public float BailFriction { get; set; } = 150f;           // Deceleration force per second while bailing
-	[Property] public float BailDuration { get; set; } = 2.0f;           // Seconds before skater recovers
-	[Property] public float BailAlignmentThreshold { get; set; } = 0.7f; // cos(45°) — below this dot product = crooked landing
+	[Property, Group("08. Bailing")] public float BailFriction { get; set; } = 150f;           // Deceleration force per second while bailing
+	[Property, Group("08. Bailing")] public float BailDuration { get; set; } = 2.0f;           // Seconds before skater recovers
+	[Property, Group("08. Bailing")] public float BailAlignmentThreshold { get; set; } = 0.7f; // cos(45°) — below this dot product = crooked landing
 
 	// Skater's 3D model (for independent visual rotation)
-	[Property] public GameObject SkaterVisualModel { get; set; }
+	[Property, Group("10. System & References")] public GameObject SkaterVisualModel { get; set; }
 
 	// Board rig — child of Skater, parent of the board mesh; rotated independently for tricks (kickflips, etc.)
-	[Property] public GameObject BoardRig { get; set; }
+	[Property, Group("10. System & References")] public GameObject BoardRig { get; set; }
 
 	// Audio mixer — handles all sound playback so physics code stays clean.
-	[Property] public SkaterAudio Audio { get; set; }
+	[Property, Group("10. System & References")] public SkaterAudio Audio { get; set; }
+
+	// Debug: Bullet time
+	[Property, Group("10. System & References")] public float BulletTimeScale { get; set; } = 0.2f;
 
 	// Public accessor for velocity (used by camera)
 	public Vector3 Velocity => velocity;
@@ -96,6 +98,8 @@ public sealed partial class SkaterController : Component
 	protected bool pushForward;
 	protected bool brake;
 	protected bool shouldJump;
+	// Buffered in OnUpdate so Input.Pressed survives into OnFixedUpdate ticks.
+	public bool WantsToTrick { get; set; }
 
 	// ── State machine ─────────────────────────────────────────────────────────
 	public SkaterState CurrentState { get; private set; } = SkaterState.Ground;
@@ -161,14 +165,17 @@ public sealed partial class SkaterController : Component
 
 	// Air spin input delay — prevents quick taps from rotating the skater
 	private float _airSteerTimer = 0f;
-	[Property] public float AirSpinDelay { get; set; } = 0.15f;    // Seconds stick must be held before air spin begins
-	[Property] public float FlipTrickSpeed { get; set; } = 12f;    // How fast board lerps to target rotation (higher = snappier)
-	[Property] public float MixamoHeightOffset { get; set; } = 0f; // Z offset for non-idle Mixamo anims — tune in editor until feet sit on board
+	[Property, Group("02. Air & Jumping")] public float AirSpinDelay { get; set; } = 0.15f;    // Seconds stick must be held before air spin begins
+	[Property, Group("07. Tricks & Combos")] public float FlipTrickSpeed { get; set; } = 12f;    // How fast board lerps to target rotation (higher = snappier)
+	[Property, Group("09. Animation & IK")] public float MixamoHeightOffset { get; set; } = 0f; // Z offset for non-idle Mixamo anims — tune in editor until feet sit on board
 	private Vector3 _visualBaseLocalPos;
 	private Vector3 _boardRigBaseLocalPos;
 
 	// Track last surface angle to prevent bad air leveling on steep ramps
 	private float lastSurfaceAngle = 0f;
+
+	// How long side-input has been continuously held — for sharp-turn ramp-up when nearly stopped (THUG: STOPPED_TURN_RAMP_TIME)
+	private float _steerHeldTime = 0f;
 	
 	// State tracking for debug log throttling
 	private bool wasGlassTubeEngaged = false;
@@ -204,9 +211,9 @@ public sealed partial class SkaterController : Component
 	private bool _pendingManual = false; // Set when combo fires in air; consumed on landing
 
 	// Manual properties
-	[Property] public float ComboWindow { get; set; } = 0.25f;      // Seconds to complete Down→Up / Up→Down sequence
-	[Property] public float ManualFriction { get; set; } = 60f;      // Speed reduction per second while in manual
-	[Property] public float ManualMinSpeed { get; set; } = 40f;      // Below this speed, exit manual to ground
+	[Property, Group("06. Manuals")] public float ComboWindow { get; set; } = 0.25f;      // Seconds to complete Down→Up / Up→Down sequence
+	[Property, Group("06. Manuals")] public float ManualFriction { get; set; } = 60f;      // Speed reduction per second while in manual
+	[Property, Group("06. Manuals")] public float ManualMinSpeed { get; set; } = 40f;      // Below this speed, exit manual to ground
 
 	// Public accessor for HUD
 	public float GrindLean => _grindLean;
@@ -293,7 +300,9 @@ public sealed partial class SkaterController : Component
 		steer = 0f;
 		if ( Input.Down( "Left" ) ) steer = 1f;
 		if ( Input.Down( "Right" ) ) steer = -1f;
-		
+		// Track continuous side-press duration for stopped sharp-turn ramp-up (THUG: GetPressedTime)
+		_steerHeldTime = Math.Abs( steer ) > 0.01f ? _steerHeldTime + Time.Delta : 0f;
+
 		pushForward = Input.Down( "Forward" );
 		brake = Input.Down( "Backward" );
 
@@ -354,6 +363,9 @@ public sealed partial class SkaterController : Component
 
 	protected override void OnUpdate()
 	{
+		// Buffer trick input here so it survives the OnFixedUpdate tick boundary.
+		if ( Input.Pressed( "Attack1" ) ) WantsToTrick = true;
+
 		if ( snapRotation )
 		{
 			snapRotation = false;
@@ -470,6 +482,7 @@ public sealed partial class SkaterController : Component
 			_skaterRenderer.Set( "is_grounded", isGrounded );
 			_skaterRenderer.Set( "is_grinding", CurrentState == SkaterState.Grind );
 			_skaterRenderer.Set( "is_manual", CurrentState == SkaterState.Manual );
+			_skaterRenderer.Set( "is_grabbing", Input.Down( "Attack2" ) && CurrentState == SkaterState.Air );
 
 			// Crouch blend — hold Jump to squat, release to stand.
 			float targetCrouch = Input.Down( "Jump" ) && isGrounded ? 1.0f : 0.0f;
@@ -480,8 +493,10 @@ public sealed partial class SkaterController : Component
 
 	void PerformSurfaceAlignment()
 	{
-		// Only tilt to match surfaces if we are ACTUALLY rolling on them
-		if ( isGrounded && !snapRotation )
+		// Only tilt to match surfaces if we are ACTUALLY rolling on them.
+		// Manual is a grounded-movement state — it needs the same tilting as Ground.
+		bool onSurface = isGrounded || CurrentState == SkaterState.Manual;
+		if ( onSurface && !snapRotation )
 {
     // Use the ground normal from the ground detection system (no redundant trace)
     Rotation targetRotation = FromToRotation( realRotation.Up, groundNormal ) * realRotation;

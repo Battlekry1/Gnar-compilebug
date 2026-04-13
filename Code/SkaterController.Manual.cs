@@ -63,6 +63,9 @@ public partial class SkaterController
 				ctx._manualCheese  = 0f;
 			}
 			// Otherwise: lean, velocity, time, and cheese carry over (THUG behaviour).
+
+			// Leaving ground — no longer tracking vert surface (mirrors GroundState.OnExit).
+			ctx.Flags.Clear( SkaterFlag.TrackingVert );
 		}
 
 		public void OnFixedUpdate( SkaterController ctx )
@@ -200,7 +203,14 @@ public partial class SkaterController
 				}
 			}
 
-			// ── 8. GROUND MOVEMENT (SkateHelper collision) ───────────────────────
+			// ── 8. MOVEMENT (SkateHelper collision) ──────────────────────────────
+			// Capture vert state BEFORE TryMove — it can clip velocity.z on steep geometry
+			// and destroy the evidence we need for the symptomatic lip escape below.
+			// Mirrors the wasOnVert/preMoveVelocityZ pattern in GroundState.
+			bool wasOnVert = ctx.lastSurfaceAngle > 70f;
+			float preMoveVelocityZ = ctx.velocity.z;
+			float preMoveSpeed = ctx.velocity.Length;
+
 			var pushVelocity = ctx.velocity.Dot( ctx.groundNormal );
 			if ( pushVelocity < 0 )
 				ctx.velocity -= ctx.groundNormal * pushVelocity;
@@ -219,16 +229,79 @@ public partial class SkaterController
 				ctx.velocity = helper.Velocity;
 			}
 
-			// ── 9. LEAVE-DETECTION (exit to Air if ground disappears) ────────────
+			// ── WALL BONK ────────────────────────────────────────────────────────
+			if ( helper.HitWall && preMoveSpeed > 10f )
+			{
+				Vector3 wallNormal = helper.HitNormal;
+				Vector3 reflected = Vector3.Reflect( ctx.velocity.Normal, wallNormal ).WithZ( 0 ).Normal;
+				ctx.velocity = reflected * preMoveSpeed * 0.5f;
+			}
+
+			// ── 8b. SLERP-SAFE SIDEWAYS SCRUB ────────────────────────────────────
+			// Only scrub on moderate slopes. On steep/vert ramps the ghost system
+			// handles alignment — scrubbing here would bleed vertical momentum.
+			if ( ctx.lastSurfaceAngle < 70f )
+			{
+				Vector3 rightDir = ctx.realRotation.Right;
+				float sidewaysSpeed = Vector3.Dot( ctx.velocity, rightDir );
+				ctx.velocity -= rightDir * sidewaysSpeed;
+			}
+
+			// ── 8c. SYMPTOMATIC LIP ESCAPE ───────────────────────────────────────
+			// If we were blasting up vert in a manual and TryMove suddenly killed
+			// our vertical momentum, the deck collision absorbed it. Restore it and
+			// kick to Air+VertAir (same logic as GroundState).
+			if ( wasOnVert && preMoveVelocityZ > 100f && ctx.velocity.z < preMoveVelocityZ * 0.5f )
+			{
+				ctx.velocity.z = preMoveVelocityZ;
+				ctx.SetState( SkaterState.Air );
+				ctx.Flags.Set( SkaterFlag.VertAir );
+				return;
+			}
+
+			// ── 9. LEAVE-DETECTION ───────────────────────────────────────────────
+			// Trace along groundNormal — on flat ground this is vertical; on vert
+			// walls this is horizontal, which is the only way the feeler can hit
+			// curved ramp geometry. Mirrors GroundState exactly.
 			var leaveStart = ctx.GameObject.WorldPosition + ctx.groundNormal * 15f;
 			var leaveEnd   = ctx.GameObject.WorldPosition - ctx.groundNormal * 20f;
 			var leaveTrace = ctx.Scene.Trace.Sphere( 4f, leaveStart, leaveEnd )
 				.IgnoreGameObjectHierarchy( ctx.GameObject )
 				.Run();
 
-			if ( !leaveTrace.Hit || leaveTrace.StartedSolid )
+			// DECK-SNAP GUARD — we landed on a near-flat deck while still coming off vert.
+			bool deckSnapGuard = leaveTrace.Hit
+				&& wasOnVert
+				&& leaveTrace.Normal.z > 0.9f;
+
+			if ( !leaveTrace.Hit || leaveTrace.StartedSolid || deckSnapGuard )
 			{
 				ctx.SetState( SkaterState.Air );
+				if ( wasOnVert || deckSnapGuard )
+					ctx.Flags.Set( SkaterFlag.VertAir );
+				return;
+			}
+
+			// ── 9b. SURFACE GUARDS ───────────────────────────────────────────────
+			float newSurfaceAngle = Vector3.GetAngle( leaveTrace.Normal, Vector3.Up );
+			float angleDelta      = newSurfaceAngle - ctx.lastSurfaceAngle;
+			float approachDot     = Vector3.Dot( ctx.velocity.Normal, -leaveTrace.Normal );
+
+			// SPIDER-MAN GUARD: surface suddenly much steeper, not moving into it.
+			if ( angleDelta > 30f && approachDot < 0.3f )
+			{
+				Log.Warning( $"🕷️ MANUAL SPIDER-MAN PREVENTED | AngleDelta: {angleDelta:F1}° | Approach: {approachDot:F2}" );
+				ctx.SetState( SkaterState.Air );
+				return;
+			}
+
+			// VERT ESCAPE GUARD: was on vert, now moving AWAY from the surface with
+			// upward velocity — we just crossed the quarter-pipe lip during a manual.
+			if ( wasOnVert && approachDot < -0.1f && ctx.velocity.z > 100f )
+			{
+				Log.Warning( $"🚀 MANUAL VERT LIP ESCAPE | Angle: {newSurfaceAngle:F1}° | Approach: {approachDot:F2} | VelZ: {ctx.velocity.z:F1}" );
+				ctx.SetState( SkaterState.Air );
+				ctx.Flags.Set( SkaterFlag.VertAir );
 				return;
 			}
 

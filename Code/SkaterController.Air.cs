@@ -151,9 +151,10 @@ public partial class SkaterController
 			}
 
 			// ── 4b. TRICK INPUT ─────────────────────────────────────────────────
-			// Attack1 + direction selects the trick.
-			if ( Input.Pressed( "Attack1" ) )
+			// WantsToTrick is buffered in OnUpdate to survive the fixed-tick boundary.
+			if ( ctx.WantsToTrick )
 			{
+				ctx.WantsToTrick = false;
 				if ( Input.Down( "Backward" ) )       // Pop Shuv-it
 					ctx._targetBoardYaw += 180f;
 				else if ( Input.Down( "Forward" ) )   // FS Pop Shuv-it
