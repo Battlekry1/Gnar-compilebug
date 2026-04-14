@@ -27,6 +27,9 @@ public sealed class QpBuilder : Component, Component.ExecuteInEditor
 	[Property, Group("Materials")] 
 	public Material VertMaterial { get; set; }
 
+	[Property, Group("Materials")] 
+	public Material WallMaterial { get; set; }
+
 	protected override void OnValidate()
 	{
 		if ( !Active ) return; 
@@ -43,17 +46,31 @@ public sealed class QpBuilder : Component, Component.ExecuteInEditor
 	{
 		if ( !GameObject.IsValid() || !Active ) return; 
 
-		var matGround = GroundMaterial ?? Material.Load( "materials/default.vmat" );
-		var matVert = VertMaterial ?? Material.Load( "materials/default.vmat" );
+		var matGround = GroundMaterial ?? Material.Load( "textures/skate_objs/mat_qp_ground.vmat" );
+		var matVert   = VertMaterial   ?? Material.Load( "textures/skate_objs/mat_qp_vert.vmat" );
+		var matWall   = WallMaterial   ?? Material.Load( "textures/skate_objs/mat_wall.vmat" );
 
-		var renderer = Components.GetOrCreate<ModelRenderer>();
-		var collider = Components.GetOrCreate<ModelCollider>();
-		var modelBuilder = new ModelBuilder();
-		
-		var groundVerts = new List<Vertex>();
-		var vertVerts = new List<Vertex>();
+		if ( matGround == null || matVert == null || matWall == null )
+		{
+			Log.Warning( "[QpBuilder] Could not load default materials — check textures/skate_objs/." );
+			return;
+		}
+
+		// Visual stays on parent. Collision splits across 4 tagged child GameObjects.
+		Components.Get<ModelCollider>()?.Destroy();
+
+		var renderer      = Components.GetOrCreate<ModelRenderer>();
+		var visualBuilder = new ModelBuilder();
+
+		var groundVerts   = new List<Vertex>();  // lower transition  → tag: skateable
+		var vertVerts     = new List<Vertex>();  // upper transition  → tag: vert
+		var deckVerts     = new List<Vertex>();  // flat deck top     → tag: skateable
+		var wallVerts     = new List<Vertex>();  // all sides + back  → tag: wall
+
 		var groundIndices = new List<int>();
-		var vertIndices = new List<int>();
+		var vertIndices   = new List<int>();
+		var deckIndices   = new List<int>();
+		var wallIndices   = new List<int>();
 
 		float halfWidth = Width / 2f;
 
@@ -63,7 +80,6 @@ public sealed class QpBuilder : Component, Component.ExecuteInEditor
 			float t1 = (float)i / Segments;
 			float t2 = (float)(i + 1) / Segments;
 
-			// Fixed Math: Starts flat at origin, curves up to Radius
 			float angle1 = t1 * (MathF.PI / 2f);
 			float angle2 = t2 * (MathF.PI / 2f);
 
@@ -73,105 +89,132 @@ public sealed class QpBuilder : Component, Component.ExecuteInEditor
 			float x2 = MathF.Sin( angle2 ) * Radius;
 			float z2 = Radius - (MathF.Cos( angle2 ) * Radius);
 
-			// Slope calculation (0 degrees = flat floor, 90 degrees = vertical wall)
-			float angleMid = ((t1 + t2) / 2f) * (MathF.PI / 2f);
+			float angleMid      = ((t1 + t2) / 2f) * (MathF.PI / 2f);
 			float slopeAngleDeg = angleMid * (180f / MathF.PI);
-			bool isVert = slopeAngleDeg > VertThresholdAngle;
+			bool  isVert        = slopeAngleDeg > VertThresholdAngle;
 
-			var targetVerts = isVert ? vertVerts : groundVerts;
-			var targetIndices = isVert ? vertIndices : groundIndices;
+			var targetVerts   = isVert ? vertVerts   : groundVerts;
+			var targetIndices = isVert ? vertIndices  : groundIndices;
 
-			// Normal points OUT from the ramp towards the skater
 			Vector3 normal = new Vector3( -MathF.Sin(angleMid), 0, MathF.Cos(angleMid) ).Normal;
 
-			// Points for the face
 			Vector3 bl = new Vector3( x1, -halfWidth, z1 );
-			Vector3 br = new Vector3( x1, halfWidth, z1 );
+			Vector3 br = new Vector3( x1,  halfWidth, z1 );
 			Vector3 tl = new Vector3( x2, -halfWidth, z2 );
-			Vector3 tr = new Vector3( x2, halfWidth, z2 );
+			Vector3 tr = new Vector3( x2,  halfWidth, z2 );
 
 			AddQuad( targetVerts, targetIndices, bl, br, tl, tr, normal );
 
-			// Build Side Walls for this segment (Added to Ground mesh)
-			// Left side
-			AddQuad( groundVerts, groundIndices, 
-				new Vector3(x1, halfWidth, 0), new Vector3(x2, halfWidth, 0), 
-				new Vector3(x1, halfWidth, z1), new Vector3(x2, halfWidth, z2), 
+			// Side walls for this segment
+			AddQuad( wallVerts, wallIndices,
+				new Vector3(x1, halfWidth, 0),  new Vector3(x2, halfWidth, 0),
+				new Vector3(x1, halfWidth, z1), new Vector3(x2, halfWidth, z2),
 				new Vector3(0, 1, 0) );
-			
-			// Right side
-			AddQuad( groundVerts, groundIndices, 
-				new Vector3(x2, -halfWidth, 0), new Vector3(x1, -halfWidth, 0), 
-				new Vector3(x2, -halfWidth, z2), new Vector3(x1, -halfWidth, z1), 
+
+			AddQuad( wallVerts, wallIndices,
+				new Vector3(x2, -halfWidth, 0),  new Vector3(x1, -halfWidth, 0),
+				new Vector3(x2, -halfWidth, z2), new Vector3(x1, -halfWidth, z1),
 				new Vector3(0, -1, 0) );
 		}
 
-		// 2. GENERATE THE DECK & BACK WALL
+		// 2. DECK & BACK WALL
 		if ( DeckDepth > 0 )
 		{
-			// Deck top
-			AddQuad( groundVerts, groundIndices, 
-				new Vector3(Radius, -halfWidth, Radius), new Vector3(Radius, halfWidth, Radius), 
-				new Vector3(Radius + DeckDepth, -halfWidth, Radius), new Vector3(Radius + DeckDepth, halfWidth, Radius), 
+			// Deck top → its own "skateable" child collider
+			AddQuad( deckVerts, deckIndices,
+				new Vector3(Radius, -halfWidth, Radius), new Vector3(Radius, halfWidth, Radius),
+				new Vector3(Radius + DeckDepth, -halfWidth, Radius), new Vector3(Radius + DeckDepth, halfWidth, Radius),
 				new Vector3(0, 0, 1) );
 
-			// Back wall
-			AddQuad( groundVerts, groundIndices, 
-				new Vector3(Radius + DeckDepth, halfWidth, 0), new Vector3(Radius + DeckDepth, -halfWidth, 0), 
-				new Vector3(Radius + DeckDepth, halfWidth, Radius), new Vector3(Radius + DeckDepth, -halfWidth, Radius), 
+			// Back + deck side walls → wall child collider
+			AddQuad( wallVerts, wallIndices,
+				new Vector3(Radius + DeckDepth,  halfWidth, 0), new Vector3(Radius + DeckDepth, -halfWidth, 0),
+				new Vector3(Radius + DeckDepth,  halfWidth, Radius), new Vector3(Radius + DeckDepth, -halfWidth, Radius),
 				new Vector3(1, 0, 0) );
 
-			// Deck side walls
-			AddQuad( groundVerts, groundIndices, 
-				new Vector3(Radius, halfWidth, 0), new Vector3(Radius + DeckDepth, halfWidth, 0), 
-				new Vector3(Radius, halfWidth, Radius), new Vector3(Radius + DeckDepth, halfWidth, Radius), 
+			AddQuad( wallVerts, wallIndices,
+				new Vector3(Radius, halfWidth, 0), new Vector3(Radius + DeckDepth, halfWidth, 0),
+				new Vector3(Radius, halfWidth, Radius), new Vector3(Radius + DeckDepth, halfWidth, Radius),
 				new Vector3(0, 1, 0) );
 
-			AddQuad( groundVerts, groundIndices, 
-				new Vector3(Radius + DeckDepth, -halfWidth, 0), new Vector3(Radius, -halfWidth, 0), 
-				new Vector3(Radius + DeckDepth, -halfWidth, Radius), new Vector3(Radius, -halfWidth, Radius), 
+			AddQuad( wallVerts, wallIndices,
+				new Vector3(Radius + DeckDepth, -halfWidth, 0), new Vector3(Radius, -halfWidth, 0),
+				new Vector3(Radius + DeckDepth, -halfWidth, Radius), new Vector3(Radius, -halfWidth, Radius),
 				new Vector3(0, -1, 0) );
 		}
 
-		// 3. BOUNDING BOX (Crucial so it doesn't turn invisible)
+		// 3. BOUNDING BOX
 		BBox bounds = new BBox( new Vector3( 0, -halfWidth, 0 ), new Vector3( Radius + DeckDepth, halfWidth, Radius ) );
 
-		// 4. BAKE MESHES
+		// 4. BAKE VISUAL MESHES (parent renderer only — no collision here)
 		if ( groundIndices.Count > 0 )
 		{
 			var groundMesh = new Mesh( matGround );
-			groundMesh.CreateVertexBuffer( groundVerts.Count, Vertex.Layout, groundVerts );
+			groundMesh.CreateVertexBuffer( groundVerts.Count, Vertex.Layout, groundVerts.ToArray() );
 			groundMesh.CreateIndexBuffer( groundIndices.Count, groundIndices );
 			groundMesh.Bounds = bounds;
-			modelBuilder.AddMesh( groundMesh );
+			visualBuilder.AddMesh( groundMesh );
 		}
 
 		if ( vertIndices.Count > 0 )
 		{
 			var vertMesh = new Mesh( matVert );
-			vertMesh.CreateVertexBuffer( vertVerts.Count, Vertex.Layout, vertVerts );
+			vertMesh.CreateVertexBuffer( vertVerts.Count, Vertex.Layout, vertVerts.ToArray() );
 			vertMesh.CreateIndexBuffer( vertIndices.Count, vertIndices );
 			vertMesh.Bounds = bounds;
-			modelBuilder.AddMesh( vertMesh );
+			visualBuilder.AddMesh( vertMesh );
 		}
 
-		// THE COLLISION FIX: We must tell the ModelBuilder which parts are solid!
-		modelBuilder.AddCollisionMesh( groundVerts.Select( v => v.Position ).ToArray(), groundIndices.ToArray() );
-		modelBuilder.AddCollisionMesh( vertVerts.Select( v => v.Position ).ToArray(), vertIndices.ToArray() );
+		if ( deckIndices.Count > 0 )
+		{
+			var deckMesh = new Mesh( matGround );  // deck shares the ground material visually
+			deckMesh.CreateVertexBuffer( deckVerts.Count, Vertex.Layout, deckVerts.ToArray() );
+			deckMesh.CreateIndexBuffer( deckIndices.Count, deckIndices );
+			deckMesh.Bounds = bounds;
+			visualBuilder.AddMesh( deckMesh );
+		}
 
-		var finalModel = modelBuilder.Create();
-		
-		// Apply to the scene
-		renderer.Model = finalModel;
-		collider.Model = finalModel;
+		if ( wallIndices.Count > 0 )
+		{
+			var wallMesh = new Mesh( matWall );
+			wallMesh.CreateVertexBuffer( wallVerts.Count, Vertex.Layout, wallVerts.ToArray() );
+			wallMesh.CreateIndexBuffer( wallIndices.Count, wallIndices );
+			wallMesh.Bounds = bounds;
+			visualBuilder.AddMesh( wallMesh );
+		}
+
+		renderer.Model = visualBuilder.Create();
+
+		// 5. CHILD COLLIDERS — one per surface type, each with its own tag
+		BuildChildCollider( "Collider_Ground", "skateable", groundVerts, groundIndices );
+		BuildChildCollider( "Collider_Vert",   "vert",      vertVerts,   vertIndices   );
+		BuildChildCollider( "Collider_Deck",   "skateable", deckVerts,   deckIndices   );
+		BuildChildCollider( "Collider_Wall",   "wall",      wallVerts,   wallIndices   );
 	}
 
-// Helper to easily draw squares/rectangles without messing up the Triangle Math
+	private void BuildChildCollider( string childName, string tag, List<Vertex> verts, List<int> indices )
+	{
+		var existing = GameObject.Children.FirstOrDefault( c => c.Name == childName );
+		existing?.Destroy();
+
+		if ( indices.Count == 0 ) return;
+
+		var child = new GameObject( true, childName );
+		child.SetParent( GameObject, false );
+		child.Tags.Add( tag );
+
+		var mb = new ModelBuilder();
+		mb.AddCollisionMesh( verts.Select( v => v.Position ).ToArray(), indices.ToArray() );
+
+		var col    = child.Components.Create<ModelCollider>();
+		col.Static = true;
+		col.Model  = mb.Create();
+	}
+
 	private void AddQuad( List<Vertex> verts, List<int> indices, Vector3 bl, Vector3 br, Vector3 tl, Vector3 tr, Vector3 normal )
 	{
 		int start = verts.Count;
-		
-		// World-space UVs to prevent extreme stretching on the textures
+
 		Vector2 uv_bl = new Vector2(bl.y / 64f, (bl.z + bl.x) / 64f);
 		Vector2 uv_br = new Vector2(br.y / 64f, (br.z + br.x) / 64f);
 		Vector2 uv_tl = new Vector2(tl.y / 64f, (tl.z + tl.x) / 64f);
@@ -182,13 +225,12 @@ public sealed class QpBuilder : Component, Component.ExecuteInEditor
 		verts.Add( new Vertex( tl, normal, Vector3.Right, uv_tl ) );
 		verts.Add( new Vertex( tr, normal, Vector3.Right, uv_tr ) );
 
-		// THE FIX: We swapped the order here to reverse the "Winding Order"
 		indices.Add( start + 0 );
-		indices.Add( start + 2 ); // Swapped with 1
-		indices.Add( start + 1 ); // Swapped with 2
+		indices.Add( start + 2 );
+		indices.Add( start + 1 );
 
-		indices.Add( start + 1 ); // Swapped with 2
-		indices.Add( start + 2 ); // Swapped with 1
+		indices.Add( start + 1 );
+		indices.Add( start + 2 );
 		indices.Add( start + 3 );
 	}
 }
