@@ -45,6 +45,23 @@ public sealed partial class SkaterController : Component
 	[Property, Group("04. Wall Mechanics")] public float WallBouncePushback { get; set; } = 0.1f; // 10% push away from wall
 	[Property, Group("04. Wall Mechanics")] public float MinWallAngle { get; set; } = 60f; // Surface must be this steep to be considered a wall
 
+	// Wall Plant properties
+	[Property, Group("04. Wall Mechanics")] public float WallPlantInputWindow { get; set; } = 0.25f;          // Seconds after Jump press that a wall plant can fire
+	[Property, Group("04. Wall Mechanics")] public float WallPlantRewallplantCooldown { get; set; } = 0.5f;  // Min seconds between successive plants
+	[Property, Group("04. Wall Mechanics")] public float WallPlantMinHeight { get; set; } = 40f;             // Min height above ground required to plant
+	[Property, Group("04. Wall Mechanics")] public float WallPlantKickoutForce { get; set; } = 250f;          // Horizontal burst away from wall on plant
+	[Property, Group("04. Wall Mechanics")] public float WallPlantVerticalExitSpeed { get; set; } = 400f;    // Upward pop applied on plant
+	[Property, Group("04. Wall Mechanics")] public float WallPlantDistanceFromWall { get; set; } = 5f;       // Push-back distance to clear the wall hull on plant
+	[Property, Group("04. Wall Mechanics")] public float WallPlantHoldDuration { get; set; } = 0.15f;        // Seconds the skater sticks to the wall before popping
+
+	// Wall Ride properties
+	[Property, Group("04. Wall Mechanics")] public float WallRideCooldown { get; set; } = 0.3f;              // Min seconds between successive wall rides
+	[Property, Group("04. Wall Mechanics")] public float WallRideMinSpeed { get; set; } = 100f;              // Min along-wall speed required to enter / stay on wall
+	[Property, Group("04. Wall Mechanics")] public float WallRideRailProximityBlock { get; set; } = 60f;     // If a rail is within this distance, defer to grind snap
+	[Property, Group("04. Wall Mechanics")] public float WallRideGravity { get; set; } = 400f;               // Downward gravity while riding the wall
+	[Property, Group("04. Wall Mechanics")] public float WallRideJumpUpSpeed { get; set; } = 350f;           // Upward boost on wallie jump
+	[Property, Group("04. Wall Mechanics")] public float WallRideOffset { get; set; } = 8f;                  // Float distance from wall face
+
 	// Grind properties
 	[Property, Group("05. Grind & Balance")] public float GrindSpeedBoost { get; set; } = 120f;
 	[Property, Group("05. Grind & Balance")] public float GrindRailGravity { get; set; } = 400f;
@@ -87,6 +104,9 @@ public sealed partial class SkaterController : Component
 
 	// Debug: Bullet time
 	[Property, Group("10. System & References")] public float BulletTimeScale { get; set; } = 0.2f;
+
+	// Debug: Physics hull visualiser — toggle in the Inspector to see the collision box in-game.
+	[Property, Group("10. System & References")] public bool ShowPhysicsHull { get; set; } = false;
 
 	// Public accessor for velocity (used by camera)
 	public Vector3 Velocity => velocity;
@@ -210,6 +230,14 @@ public sealed partial class SkaterController : Component
 	private bool _isNoseManual = false;  // false = Manual (tail), true = Nose Manual (nose)
 	private bool _pendingManual = false; // Set when combo fires in air; consumed on landing
 
+	// Wall ride / plant state
+	internal float _wallPlantInputBuffer = 0f;    // Seconds remaining in the plant window (Jump pressed in air)
+	internal float _lastWallPlantTime    = -999f; // Time.Now at last successful wall plant (cooldown)
+	internal float _lastWallRideTime     = -999f; // Time.Now at last wall ride entry (cooldown + ground-feeler grace)
+	internal float _wallPlantEnteredAt   = 0f;    // Time.Now when WallPlantState was entered
+	internal Vector3 _wallPlantExitVel   = Vector3.Zero; // Velocity to apply when WallPlantState releases
+	internal Vector3 _lastSurfaceNormal  = Vector3.Up; // Wall normal cached on wall-state entry
+
 	// Manual properties
 	[Property, Group("06. Manuals")] public float ComboWindow { get; set; } = 0.25f;      // Seconds to complete Down→Up / Up→Down sequence
 	[Property, Group("06. Manuals")] public float ManualFriction { get; set; } = 60f;      // Speed reduction per second while in manual
@@ -235,12 +263,14 @@ public sealed partial class SkaterController : Component
 		CurrentState = next;
 		_currentHandler = next switch
 		{
-			SkaterState.Ground => new GroundState(),
-			SkaterState.Air    => new AirState(),
-			SkaterState.Grind  => new GrindState(),
-			SkaterState.Manual => new ManualState(),
-			SkaterState.Bail   => new BailState(),
-			_                  => _currentHandler
+			SkaterState.Ground     => new GroundState(),
+			SkaterState.Air        => new AirState(),
+			SkaterState.Grind      => new GrindState(),
+			SkaterState.Manual     => new ManualState(),
+			SkaterState.Bail       => new BailState(),
+			SkaterState.Wall       => new WallState(),
+			SkaterState.WallPlant  => new WallPlantState(),
+			_                      => _currentHandler
 		};
 		_currentHandler?.OnEnter( this );
 	}
@@ -489,6 +519,37 @@ public sealed partial class SkaterController : Component
 			_currentCrouchWeight = MathX.Lerp( _currentCrouchWeight, targetCrouch, Time.Delta * 15f );
 			_skaterRenderer.Set( "crouch_amount", _currentCrouchWeight );
 		}
+
+		// ── PHYSICS HULL VISUALISER ──────────────────────────────────────────────
+		// Toggle ShowPhysicsHull in the Inspector (group "10. System & References").
+		// Green = grounded, Yellow = airborne.
+		// Cyan sphere = wall-detection probe radius used by Air.cs.
+		if ( ShowPhysicsHull )
+		{
+			Vector3 origin = GameObject.WorldPosition;
+
+			// Main movement hull (same box SkateHelper traces with).
+			float  g    = bodyGirth;
+			Vector3 hullMins = origin + new Vector3( -g, -g,  0f ) + Vector3.Up * 15f;
+			Vector3 hullMaxs = origin + new Vector3(  g,  g, 10f ) + Vector3.Up * 15f;
+			Gizmo.Draw.Color = isGrounded ? Color.Green : Color.Yellow;
+			Gizmo.Draw.LineBBox( new BBox( hullMins, hullMaxs ) );
+
+			// Wall-probe sphere (tight 8u sphere cast fired when HitWall=true in Air).
+			if ( !isGrounded )
+			{
+				Vector3 probeOrigin = origin + Vector3.Up * 15f;
+				Gizmo.Draw.Color = Color.Cyan;
+				Gizmo.Draw.LineSphere( new Sphere( probeOrigin, 8f ) );
+			}
+
+			// Velocity arrow so direction is obvious.
+			if ( velocity.Length > 10f )
+			{
+				Gizmo.Draw.Color = Color.White;
+				Gizmo.Draw.Arrow( origin + Vector3.Up * 20f, origin + Vector3.Up * 20f + velocity.Normal * 30f, 5f, 2f );
+			}
+		}
 	}
 
 	void PerformSurfaceAlignment()
@@ -610,8 +671,7 @@ else if ( !onVert && lastSurfaceAngle < 30f )
 			bool hasVertTag = ghostTrace.Tags.Contains( "vert" );
 			bool hasSkateableTag = ghostTrace.Tags.Contains( "skateable" );
 			bool surfaceHasVertTag = ghostTrace.Surface != null && ghostTrace.Surface.Tags != null && ghostTrace.Surface.Tags.Contains( "vert" );
-			bool isQpBuilder = ghostTrace.GameObject != null && ghostTrace.GameObject.Components.TryGet<QpBuilder>( out _ );
-			bool isRideableVert = hasVertTag || hasSkateableTag || surfaceHasVertTag || isQpBuilder;
+			bool isRideableVert = hasVertTag || hasSkateableTag || surfaceHasVertTag;
 			
 			if ( !isRideableVert )
 			{
@@ -625,7 +685,7 @@ else if ( !onVert && lastSurfaceAngle < 30f )
 			// State change logging
 			if ( !wasGlassTubeEngaged )
 			{
-				// Log.Info( $"[GHOST] TRACKING | GhostZ: {vertGhostPos.z:F1} | TerryZ: {GameObject.WorldPosition.z:F1} | QpBuilder: {isQpBuilder}" );
+				// Log.Info( $"[GHOST] TRACKING | GhostZ: {vertGhostPos.z:F1} | TerryZ: {GameObject.WorldPosition.z:F1}" );
 				wasGlassTubeEngaged = true;
 			}
 			

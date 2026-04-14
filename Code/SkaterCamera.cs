@@ -11,16 +11,22 @@ public sealed class SkaterCamera : Component
     [Property] public float FollowSpeed { get; set; } = 10f;
     [Property] public float RotationSpeed { get; set; } = 5f;
 
+    // --- Free Look ---
+    [Property, Group("Free Look")] public float FreeLookSensitivity { get; set; } = 0.15f;
+    [Property, Group("Free Look")] public float FreeLookPitchMin { get; set; } = -40f;
+    [Property, Group("Free Look")] public float FreeLookPitchMax { get; set; } = 75f;
+
     // --- Camera Collision ---
-    // Sphere radius for the collision probe — large enough to prevent clipping but small enough to avoid false hits.
     [Property] public float CollisionRadius { get; set; } = 8f;
-    // Minimum distance the camera is allowed to be from the focus point (skater head).
-    // Prevents the camera from being rammed directly into the skater's face.
     [Property] public float MinCameraDistance { get; set; } = 30f;
-    // How far to the side the side-feelers reach (THUG uses 8 Neversoft units, roughly 8 inches).
     [Property] public float SideFeelerRadius { get; set; } = 8f;
 
     private SkaterController skaterController;
+
+    // Free-look state
+    private bool _freeLookActive = false;
+    private float _freeLookYaw   = 0f;
+    private float _freeLookPitch = 15f; // slight downward tilt as starting default
 
     protected override void OnStart()
     {
@@ -34,23 +40,58 @@ public sealed class SkaterCamera : Component
     {
         if ( Target == null || skaterController == null ) return;
 
-        // Default to just looking the way the Skater is facing (Safe fallback)
-        Vector3 lookDirection = Target.WorldRotation.Forward.WithZ(0);
-
-        // Only use velocity for looking if we are actually moving fast enough! (Fixes the NaN explosion)
-        var velocity = skaterController.Velocity.WithZ(0);
-        if ( velocity.Length > 10f )
-            lookDirection = velocity;
-
-        // Failsafe: If lookDirection somehow breaks, don't crash the game
-        if ( lookDirection.Length > 0.1f )
+        // ── FREE LOOK TOGGLE ─────────────────────────────────────────────────────
+        // Right-click (FreeLook action) toggles a free-look orbit mode.
+        // When active: mouse movement rotates the camera; no auto-follow.
+        // When inactive: normal velocity-follow resumes from the current yaw.
+        if ( Input.Pressed( "FreeLook" ) )
         {
-            lookDirection = lookDirection.Normal;
-            // Always keep the camera completely level with the horizon (Vector3.Up)
-            Rotation targetRotation = Rotation.LookAt( lookDirection, Vector3.Up );
+            _freeLookActive = !_freeLookActive;
+            if ( _freeLookActive )
+            {
+                // Seed yaw/pitch from whichever direction the camera is already facing
+                // so there's no pop on entry.
+                var current = GameObject.WorldRotation.Angles();
+                _freeLookYaw   = current.yaw;
+                _freeLookPitch = MathX.Clamp( -current.pitch, FreeLookPitchMin, FreeLookPitchMax );
+            }
+            Mouse.Visible = !_freeLookActive;
+        }
 
-            // Smoothly rotate the Rig
-            GameObject.WorldRotation = Rotation.Slerp( GameObject.WorldRotation, targetRotation, RotationSpeed * Time.Delta );
+        Rotation cameraRig;
+
+        if ( _freeLookActive )
+        {
+            // Mouse delta drives yaw/pitch; camera is stationary when mouse is still.
+            var delta = Mouse.Delta;
+            if ( delta.LengthSquared > 0f )
+            {
+                _freeLookYaw   -= delta.x * FreeLookSensitivity;
+                _freeLookPitch  = MathX.Clamp( _freeLookPitch - delta.y * FreeLookSensitivity,
+                                               FreeLookPitchMin, FreeLookPitchMax );
+            }
+            cameraRig = Rotation.FromYaw( _freeLookYaw ) * Rotation.FromPitch( _freeLookPitch );
+            GameObject.WorldRotation = cameraRig;
+        }
+        else
+        {
+            // Normal auto-follow: lock yaw to velocity direction.
+            Vector3 lookDirection = Target.WorldRotation.Forward.WithZ( 0 );
+            var velocity = skaterController.Velocity.WithZ( 0 );
+            if ( velocity.Length > 10f )
+                lookDirection = velocity;
+
+            if ( lookDirection.Length > 0.1f )
+            {
+                lookDirection = lookDirection.Normal;
+                Rotation targetRotation = Rotation.LookAt( lookDirection, Vector3.Up );
+                GameObject.WorldRotation = Rotation.Slerp( GameObject.WorldRotation, targetRotation, RotationSpeed * Time.Delta );
+            }
+
+            // Keep free-look yaw in-sync so re-entering free look has no pop.
+            _freeLookYaw   = GameObject.WorldRotation.Angles().yaw;
+            _freeLookPitch = 15f;
+            cameraRig      = GameObject.WorldRotation;
         }
 
         // Focus point — the spot the camera orbits around (above the skater's head).

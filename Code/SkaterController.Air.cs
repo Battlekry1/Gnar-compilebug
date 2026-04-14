@@ -61,7 +61,7 @@ public partial class SkaterController
 				if ( lipSearch.Hit )
 				{
 					bool isQpRamp = lipSearch.GameObject != null &&
-					                lipSearch.GameObject.Components.TryGet<QpBuilder>( out _ );
+					                lipSearch.GameObject.Components.Get<QpBuilder>( FindMode.EverythingInSelfAndAncestors ) != null;
 					ctx.vertGhostPos.z = isQpRamp
 						? lipSearch.HitPosition.z - 1.0f
 						: ctx.vertGhostPos.z - 1.0f;
@@ -110,6 +110,16 @@ public partial class SkaterController
 			}
 			if ( Input.Pressed( "Backward" ) ) { ctx._lastDirectionPressed = "Down"; ctx._directionInputTimer = 0f; }
 			if ( Input.Pressed( "Forward" ) )  { ctx._lastDirectionPressed = "Up";   ctx._directionInputTimer = 0f; }
+
+			// ── 0a. WALL PLANT INPUT BUFFER ──────────────────────────────────────────
+			// Drain every frame so the window expires naturally.
+			if ( ctx._wallPlantInputBuffer > 0f )
+				ctx._wallPlantInputBuffer -= Time.Delta;
+
+			// Fill on any Jump press while airborne — the tag firewall in TryEnterWallPlant
+			// ensures this never misfires on vert/skateable surfaces.
+			if ( Input.Pressed( "Jump" ) )
+				ctx._wallPlantInputBuffer = ctx.WallPlantInputWindow;
 
 			// ── 1. COYOTE TIME DECAY ─────────────────────────────────────────────
 			if ( ctx.currentCoyoteTime > 0f ) ctx.currentCoyoteTime -= Time.Delta;
@@ -169,60 +179,78 @@ public partial class SkaterController
 			var helper = new SkateHelper( ctx.Scene, ctx.GameObject, ctx.GameObject.WorldPosition, ctx.velocity );
 			helper.MaxStandableAngle = 75f;
 
-			float girth    = ctx.bodyGirth;
+			// Ghost arc: collapse hull to 1u — SimulateVertAir feelers own all surface
+			// geometry. No physical AABB corners can snag vert/deck seams during the arc.
+			float girth    = ctx.Flags.Has( SkaterFlag.VertAir ) ? 1f : ctx.bodyGirth;
 			Vector3 mins   = new Vector3( -girth, -girth, 0 )   + Vector3.Up * 15f;
 			Vector3 maxs   = new Vector3( +girth, +girth, 10f ) + Vector3.Up * 15f;
 			helper.Trace   = helper.Trace.Size( mins, maxs );
 
-			if ( helper.TryMove( Time.Delta, true ) > 0 )
+			// Always apply TryMove result — position/velocity updated regardless of travel.
+			helper.TryMove( Time.Delta, true );
+			ctx.GameObject.WorldPosition = helper.Position;
+			ctx.velocity = helper.Velocity;
+
+			// ── 6. WALL MECHANICS / VERT REDIRECT ────────────────────────────────
+			// Keyed on helper.HitWall, which SkateHelper sets on bump-0 whenever a
+			// wall-angle surface was hit — whether we slid (travel > 0) or stopped (= 0).
+			// The old else branch only fired on a full stop, which is why nothing logged.
+			// GHOST SHIELD: if Ghost is puppeteering, ignore all wall collisions.
+			if ( helper.HitWall && !ctx.Flags.Has( SkaterFlag.VertAir ) )
 			{
-				ctx.GameObject.WorldPosition = helper.Position;
-				ctx.velocity = helper.Velocity;
-			}
-			else
-			{
-				// ── 6. WALL BOUNCE / VERT REDIRECT ──────────────────────────────
-				// GHOST SHIELD: if Ghost is puppeteering, ignore all wall collisions.
-				if ( !ctx.Flags.Has( SkaterFlag.VertAir ) )
+				// Re-probe inward along the stored HitNormal to recover Tags / Surface /
+				// GameObject that SkateHelper's internal result doesn't expose.
+				// Small sphere (8u) — prevents the trace bleeding through thin ramp geometry
+				// into the back-wall collider when launching off the lip.
+				Vector3 probeOrigin = ctx.GameObject.WorldPosition + Vector3.Up * 15f;
+				var wallTrace = ctx.Scene.Trace
+					.Sphere( 8f, probeOrigin, probeOrigin - helper.HitNormal * ( 8f + 20f ) )
+					.IgnoreGameObjectHierarchy( ctx.GameObject )
+					.Run();
+
+				// ── [TRACE DEBUG] — fires before any tag logic ───────────────────
+				Log.Info( wallTrace.Hit
+					? $"[TRACE DEBUG] Hit: '{wallTrace.GameObject?.Name}' | Tags: '{string.Join( ",", wallTrace.Tags )}' | Z-Vel: {ctx.velocity.z:F1} | Normal: {wallTrace.Normal}"
+					: $"[TRACE DEBUG] Re-probe MISSED. HitWall=true but sphere found nothing. HitNormal={helper.HitNormal} Z-Vel={ctx.velocity.z:F1}" );
+				// ─────────────────────────────────────────────────────────────────
+
+				// ── TAG FIREWALL ─────────────────────────────────────────────────
+				// Tags are the sole authority. No fallback to angle heuristics.
+				// Collider_Ground/Deck = "skateable", Collider_Vert = "vert", Collider_Wall = "wall".
+				// If the re-probe returned no hit we have no tag data — abort.
+				if ( !wallTrace.Hit )
 				{
-					var wallTrace = ctx.Scene.Trace
-						.Ray( ctx.GameObject.WorldPosition, ctx.GameObject.WorldPosition + ctx.velocity.Normal * 20f )
-						.IgnoreGameObjectHierarchy( ctx.GameObject )
-						.Run();
+					Log.Info( "[TAG SHIELD] Re-probe hit nothing — cannot classify surface. Skipping all wall logic." );
+				}
+				else
+				{
+					bool hasVertTag      = wallTrace.Tags.Contains( "vert" );
+					bool hasSkateableTag = wallTrace.Tags.Contains( "skateable" );
+					bool hasWallTag      = wallTrace.Tags.Contains( "wall" );
+					string tagStr        = string.Join( ",", wallTrace.Tags );
+					float  wallAngle     = Vector3.GetAngle( wallTrace.Normal, Vector3.Up );
 
-					if ( wallTrace.Hit )
+					if ( hasVertTag || hasSkateableTag )
 					{
-						Vector3 wallNormal = wallTrace.Normal;
-						float   wallAngle  = Vector3.GetAngle( wallNormal, Vector3.Up );
-
-						bool hasVertTag        = wallTrace.Tags.Contains( "vert" );
-						bool hasSkateableTag   = wallTrace.Tags.Contains( "skateable" );
-						bool hasSurface        = wallTrace.Surface != null;
-						bool surfaceHasVertTag = hasSurface && wallTrace.Surface.Tags != null &&
-						                        wallTrace.Surface.Tags.Contains( "vert" );
-						bool isQpBuilder       = wallTrace.GameObject != null &&
-						                        wallTrace.GameObject.Components.TryGet<QpBuilder>( out _ );
-						bool isRideableSurface = hasVertTag || hasSkateableTag || surfaceHasVertTag || isQpBuilder;
-
-						// Log.Info( $"[WALL HIT DEBUG] Angle: {wallAngle:F1}° | Rideable: {isRideableSurface}" );
-
-						if ( wallAngle >= ctx.MinWallAngle && !isRideableSurface )
-						{
-							Log.Info( "[WALL BOUNCE] Real wall hit." );
-							ctx.HandleWallBounce( wallNormal );
-						}
-						else if ( !isRideableSurface )
-						{
-							Log.Info( "[OBSTACLE HIT] Killing horizontal velocity." );
-							ctx.GameObject.WorldPosition -= ctx.velocity.Normal * 2f;
-							ctx.velocity = new Vector3( 0, 0, ctx.velocity.z );
-						}
-						else
-						{
-							Log.Info( $"[VERT REDIRECT] Speed before: {ctx.velocity.Length:F1}" );
-							ctx.velocity = Vector3.VectorPlaneProject( ctx.velocity, wallNormal );
-							Log.Info( $"[VERT REDIRECT] Speed after:  {ctx.velocity.Length:F1}" );
-						}
+						// Ramp / transition surface — abort all wall logic immediately.
+						// SimulateVertAir and the ground feeler (steps 7-8) handle this correctly.
+						Log.Info( $"[TAG SHIELD] Hit vert/skateable — aborting wall logic. tags='{tagStr}' angle={wallAngle:F1}°" );
+					}
+					else if ( hasWallTag )
+					{
+						// Confirmed wall surface — enter plant/ride chain, fall back to bounce.
+						bool grindHeld = Input.Down( "Grind" );
+						Log.Info( $"[TAG SHIELD] Hit wall — entering plant/ride chain. PlantBuffer={ctx._wallPlantInputBuffer:F3} | GrindHeld={grindHeld} | Z-Vel={ctx.velocity.z:F1}" );
+						if ( TryEnterWallPlant( ctx, wallTrace ) ) return;
+						if ( TryEnterWallRide( ctx, wallTrace ) ) return;
+						Log.Info( $"[BOUNCE DEBUG] Plant and Ride both rejected. Bouncing off wall. Normal={wallTrace.Normal} Z-Vel={ctx.velocity.z:F1}" );
+						ctx.HandleWallBounce( wallTrace.Normal );
+					}
+					else
+					{
+						// Untagged / unknown surface — plain obstacle bounce, no wall mechanics.
+						Log.Info( $"[BOUNCE DEBUG] Untagged surface fallback. Bouncing. angle={wallAngle:F1}° tags='{tagStr}' Z-Vel={ctx.velocity.z:F1}" );
+						ctx.HandleWallBounce( wallTrace.Normal );
 					}
 				}
 			}
@@ -255,9 +283,7 @@ public partial class SkaterController
 			bool skHasTag          = groundTrace.Tags.Contains( "skateable" ) || groundTrace.Tags.Contains( "vert" );
 			bool skSurfaceTag      = groundTrace.Surface != null && groundTrace.Surface.Tags != null &&
 			                         groundTrace.Surface.Tags.Contains( "vert" );
-			bool skQpBuilder       = groundTrace.GameObject != null &&
-			                         groundTrace.GameObject.Components.TryGet<QpBuilder>( out _ );
-			bool isSkateable       = skHasTag || skSurfaceTag || skQpBuilder;
+			bool isSkateable       = skHasTag || skSurfaceTag;
 
 			// SNAP PREVENTION: traveling away from the surface means we just ollied — don't land.
 			float velocityDot = ctx.velocity.Dot( groundTrace.Normal );
@@ -275,7 +301,7 @@ public partial class SkaterController
 			const float FlatGroundTouchDist = 12f;
 			if ( !isSkateable && distToGround > FlatGroundTouchDist )
 			{
-				Log.Info( $"[FEELER] Flat ground at dist={distToGround:F1} — letting gravity work" );
+				//Log.Info( $"[FEELER] Flat ground at dist={distToGround:F1} — letting gravity work" );
 				return;
 			}
 

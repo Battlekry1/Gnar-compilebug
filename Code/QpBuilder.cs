@@ -30,9 +30,11 @@ public sealed class QpBuilder : Component, Component.ExecuteInEditor
 	[Property, Group("Materials")] 
 	public Material WallMaterial { get; set; }
 
+	private bool _building = false;
+
 	protected override void OnValidate()
 	{
-		if ( !Active ) return; 
+		if ( !Active || _building ) return;
 		BuildRamp();
 	}
 
@@ -44,7 +46,8 @@ public sealed class QpBuilder : Component, Component.ExecuteInEditor
 	[Button("Rebuild Ramp")]
 	public void BuildRamp()
 	{
-		if ( !GameObject.IsValid() || !Active ) return; 
+		if ( !GameObject.IsValid() || !Active || _building ) return;
+		_building = true;
 
 		var matGround = GroundMaterial ?? Material.Load( "textures/skate_objs/mat_qp_ground.vmat" );
 		var matVert   = VertMaterial   ?? Material.Load( "textures/skate_objs/mat_qp_vert.vmat" );
@@ -190,6 +193,7 @@ public sealed class QpBuilder : Component, Component.ExecuteInEditor
 		BuildChildCollider( "Collider_Vert",   "vert",      vertVerts,   vertIndices   );
 		BuildChildCollider( "Collider_Deck",   "skateable", deckVerts,   deckIndices   );
 		BuildChildCollider( "Collider_Wall",   "wall",      wallVerts,   wallIndices   );
+		_building = false;
 	}
 
 	private void BuildChildCollider( string childName, string tag, List<Vertex> verts, List<int> indices )
@@ -206,9 +210,8 @@ public sealed class QpBuilder : Component, Component.ExecuteInEditor
 		var mb = new ModelBuilder();
 		mb.AddCollisionMesh( verts.Select( v => v.Position ).ToArray(), indices.ToArray() );
 
-		var col    = child.Components.Create<ModelCollider>();
-		col.Static = true;
-		col.Model  = mb.Create();
+		var col   = child.Components.Create<ModelCollider>();
+		col.Model = mb.Create();
 	}
 
 	private void AddQuad( List<Vertex> verts, List<int> indices, Vector3 bl, Vector3 br, Vector3 tl, Vector3 tr, Vector3 normal )

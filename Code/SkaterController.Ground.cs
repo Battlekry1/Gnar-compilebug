@@ -201,7 +201,11 @@ public partial class SkaterController
 			var helper = new SkateHelper( ctx.Scene, ctx.GameObject, ctx.GameObject.WorldPosition, ctx.velocity );
 			helper.MaxStandableAngle = 75f;
 
-			float girth = ctx.bodyGirth;
+			// Dynamically shrink the hull on steep curves to prevent AABB corners
+			// from snagging the vert/deck seam. On angles > 45° the rectangular
+			// extents dig back through the curved mesh despite surface-normal offset;
+			// a thin sliver (2u) keeps the sweep on the surface face itself.
+			float girth = ctx.lastSurfaceAngle > 45f ? 2f : ctx.bodyGirth;
 			Vector3 mins = new Vector3( -girth, -girth, 0 ) + ctx.realRotation.Up * 15f;
 			Vector3 maxs = new Vector3( +girth, +girth, 10f ) + ctx.realRotation.Up * 15f;
 			helper.Trace = helper.Trace.Size( mins, maxs );
@@ -301,7 +305,7 @@ public partial class SkaterController
 			// ground, something slipped through. Log it so we can see exactly what.
 			if ( newSurfaceAngle > 50f )
 			{
-				Log.Warning( $"🚨 STICK BUG | Angle: {newSurfaceAngle:F1}° | Δ: {angleDelta:F1}° | Approach: {approachDot:F2} | VelZ: {ctx.velocity.z:F1} | wasOnVert: {wasOnVert} | Speed: {ctx.velocity.Length:F1}" );
+				//Log.Warning( $"🚨 STICK BUG | Angle: {newSurfaceAngle:F1}° | Δ: {angleDelta:F1}° | Approach: {approachDot:F2} | VelZ: {ctx.velocity.z:F1} | wasOnVert: {wasOnVert} | Speed: {ctx.velocity.Length:F1}" );
 			}
 
 			// Still grounded — update stored normal

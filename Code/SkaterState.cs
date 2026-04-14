@@ -12,8 +12,9 @@ public enum SkaterState
 	Grind,
 	Bail,   // Crash/wipeout state
 	Manual, // Manual / Nose Manual (ground balance trick)
-	Wall,   // Stub: wall-ride (future)
-	Lip,    // Stub: lip trick (future)
+	Wall,      // Wall-ride state
+	WallPlant, // Wall-plant freeze frame (brief hang before launching off)
+	Lip,       // Stub: lip trick (future)
 }
 
 // Sub-state conditions — mirrors THUG's CTimestampedFlag system.

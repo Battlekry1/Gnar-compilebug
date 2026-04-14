@@ -164,7 +164,7 @@ namespace Gnar
 		/// <example>
 		/// var move = new SkateHelper( scene, gameObject, Position, Velocity )
 		/// </example>
-		public SkateHelper( Scene scene, GameObject myself, Vector3 position, Vector3 velocity ) : this( scene, myself, position, velocity, "solid", "playerclip", "player", "passbullets", "unskateable", "skateable", "vert" )
+		public SkateHelper( Scene scene, GameObject myself, Vector3 position, Vector3 velocity ) : this( scene, myself, position, velocity, "solid", "playerclip", "player", "passbullets", "unskateable", "skateable", "vert", "wall" )
 		{
 
 		}
@@ -251,7 +251,16 @@ namespace Gnar
 			}
 			
 			if ( travelFraction == 0 )
-				Velocity = 0;
+			{
+				// Preserve upward momentum when fully pinched (e.g. hull snags the hard 90°
+				// seam between Collider_Vert and Collider_Deck on a QpBuilder lip).
+				// Only kill horizontal so the skater slides up past the corner rather than
+				// stopping dead in mid-air. When moving downward/flat, zero everything.
+				if ( Velocity.z > 0 )
+					Velocity = Velocity.WithX( 0 ).WithY( 0 );
+				else
+					Velocity = 0;
+			}
 
 			return travelFraction;
 		}
