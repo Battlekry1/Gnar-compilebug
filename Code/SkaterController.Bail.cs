@@ -3,15 +3,15 @@ using Sandbox;
 
 namespace Gnar;
 
-public partial class SkaterController
+public partial class SkatingState
 {
 	private class BailState : ISkaterState
 	{
 		private float _timer;
 
-		public bool CanEnter( SkaterController ctx ) => true;
+		public bool CanEnter( SkatingState ctx ) => true;
 
-		public void OnEnter( SkaterController ctx )
+		public void OnEnter( SkatingState ctx )
 		{
 			_timer = 0f;
 			ctx._bailVisualPitch = 0f;   // Always start the topple from upright
@@ -23,12 +23,12 @@ public partial class SkaterController
 			ctx.Audio?.PlayBail();
 		}
 
-		public void OnExit( SkaterController ctx )
+		public void OnExit( SkatingState ctx )
 		{
 			ctx.Flags.Clear( SkaterFlag.Bailing );
 		}
 
-		public void OnFixedUpdate( SkaterController ctx )
+		public void OnFixedUpdate( SkatingState ctx )
 		{
 			_timer += Time.Delta;
 

@@ -45,8 +45,8 @@ public class SkaterFlags
 // CanEnter() holds all guard logic (pull model, same as THUG's will_take_rail()).
 public interface ISkaterState
 {
-	bool CanEnter( SkaterController ctx );
-	void OnEnter( SkaterController ctx );
-	void OnExit( SkaterController ctx );
-	void OnFixedUpdate( SkaterController ctx );
+	bool CanEnter( SkatingState ctx );
+	void OnEnter( SkatingState ctx );
+	void OnExit( SkatingState ctx );
+	void OnFixedUpdate( SkatingState ctx );
 }

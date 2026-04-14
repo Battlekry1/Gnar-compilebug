@@ -3,7 +3,7 @@ using Sandbox;
 
 namespace Gnar;
 
-public partial class SkaterController
+public partial class SkatingState
 {
 	private class AirState : ISkaterState
 	{
@@ -11,11 +11,11 @@ public partial class SkaterController
 		// Prevents held balance/steer inputs from immediately spinning the board.
 		private bool _spinInputReleased = false;
 
-		public bool CanEnter( SkaterController ctx ) => true;
+		public bool CanEnter( SkatingState ctx ) => true;
 
 		// Called the exact frame we transition from Ground → Air.
 		// Replaces the old (wasOnGround && !currentlyGrounded) block — Ghost spawn lives here.
-		public void OnEnter( SkaterController ctx )
+		public void OnEnter( SkatingState ctx )
 		{
 			ctx.accumulatedAirSpin = 0f;
 			ctx.Audio?.StopRolling();
@@ -87,9 +87,9 @@ public partial class SkaterController
 			}
 		}
 
-		public void OnExit( SkaterController ctx ) { }
+		public void OnExit( SkatingState ctx ) { }
 
-		public void OnFixedUpdate( SkaterController ctx )
+		public void OnFixedUpdate( SkatingState ctx )
 		{
 			// ── 0. MANUAL COMBO BUFFER (detected in air, fires on landing) ───────────
 			ctx._directionInputTimer += Time.Delta;

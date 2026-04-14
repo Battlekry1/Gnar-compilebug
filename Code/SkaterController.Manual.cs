@@ -3,15 +3,15 @@ using System;
 
 namespace Gnar;
 
-public partial class SkaterController
+public partial class SkatingState
 {
 	private class ManualState : ISkaterState
 	{
 		private bool _exitedViaBail = false;
 
-		public bool CanEnter( SkaterController ctx ) => true;
+		public bool CanEnter( SkatingState ctx ) => true;
 
-		public void OnEnter( SkaterController ctx )
+		public void OnEnter( SkatingState ctx )
 		{
 			_exitedViaBail = false;
 
@@ -52,7 +52,7 @@ public partial class SkaterController
 			ctx._balanceReleased  = false;
 		}
 
-		public void OnExit( SkaterController ctx )
+		public void OnExit( SkatingState ctx )
 		{
 			if ( _exitedViaBail )
 			{
@@ -68,7 +68,7 @@ public partial class SkaterController
 			ctx.Flags.Clear( SkaterFlag.TrackingVert );
 		}
 
-		public void OnFixedUpdate( SkaterController ctx )
+		public void OnFixedUpdate( SkatingState ctx )
 		{
 			// ── JUMP OUT ─────────────────────────────────────────────────────────
 			if ( ctx.shouldJump )

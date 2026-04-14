@@ -21,7 +21,8 @@ public sealed class SkaterCamera : Component
     [Property] public float MinCameraDistance { get; set; } = 30f;
     [Property] public float SideFeelerRadius { get; set; } = 8f;
 
-    private SkaterController skaterController;
+    private GnarPlayerController _playerController;
+    private SkatingState _skatingState;
 
     // Free-look state
     private bool _freeLookActive = false;
@@ -32,13 +33,17 @@ public sealed class SkaterCamera : Component
     {
         if ( Target != null )
         {
-            skaterController = Target.Components.Get<SkaterController>();
+            _playerController = Target.Components.Get<GnarPlayerController>();
+            _skatingState = _playerController?.CurrentState as SkatingState;
         }
     }
 
     protected override void OnUpdate()
     {
-        if ( Target == null || skaterController == null ) return;
+        if ( Target == null || _playerController == null ) return;
+
+        // Resolve the skating state each frame in case a state swap happened.
+        _skatingState = _playerController.CurrentState as SkatingState;
 
         // ── FREE LOOK TOGGLE ─────────────────────────────────────────────────────
         // Right-click (FreeLook action) toggles a free-look orbit mode.
@@ -77,7 +82,7 @@ public sealed class SkaterCamera : Component
         {
             // Normal auto-follow: lock yaw to velocity direction.
             Vector3 lookDirection = Target.WorldRotation.Forward.WithZ( 0 );
-            var velocity = skaterController.Velocity.WithZ( 0 );
+            var velocity = _skatingState != null ? _skatingState.Velocity.WithZ( 0 ) : Vector3.Zero;
             if ( velocity.Length > 10f )
                 lookDirection = velocity;
 

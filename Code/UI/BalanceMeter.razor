@@ -32,7 +32,7 @@
 
 @code {
 	/// <summary>Set by BalanceMeterHud.cs on creation.</summary>
-	public SkaterController Controller { get; set; }
+	public SkatingState Controller { get; set; }
 
 	bool IsActive => Controller?.CurrentState == SkaterState.Grind
 	             || Controller?.CurrentState == SkaterState.Manual;

@@ -3,7 +3,7 @@ using Sandbox;
 
 namespace Gnar;
 
-public partial class SkaterController
+public partial class SkatingState
 {
 	/// <summary>
 	/// Attempts to fire a wall plant. All guards must pass in order.
@@ -11,7 +11,7 @@ public partial class SkaterController
 	/// making it physically impossible to plant off a Quarter Pipe transition.
 	/// Returns true if the plant fired (caller should return immediately).
 	/// </summary>
-	private static bool TryEnterWallPlant( SkaterController ctx, SceneTraceResult wallTrace )
+	private static bool TryEnterWallPlant( SkatingState ctx, SceneTraceResult wallTrace )
 	{
 		// Guard 0: TAG FIREWALL — surface must be explicitly tagged "wall".
 		// Quarter Pipe transitions have "vert"/"skateable" tags, never "wall".
@@ -87,7 +87,7 @@ public partial class SkaterController
 	/// Guard 0 (tag firewall) rejects any surface that doesn't carry the "wall" tag.
 	/// Returns true if the ride fired (caller should return immediately).
 	/// </summary>
-	private static bool TryEnterWallRide( SkaterController ctx, SceneTraceResult wallTrace )
+	private static bool TryEnterWallRide( SkatingState ctx, SceneTraceResult wallTrace )
 	{
 		// Guard 0: TAG FIREWALL — surface must be explicitly tagged "wall".
 		// Holding Grind while flying up a Quarter Pipe won't reach this state.
@@ -147,9 +147,9 @@ public partial class SkaterController
 	// ─────────────────────────────────────────────────────────────────────────────
 	private class WallState : ISkaterState
 	{
-		public bool CanEnter( SkaterController ctx ) => true;
+		public bool CanEnter( SkatingState ctx ) => true;
 
-		public void OnEnter( SkaterController ctx )
+		public void OnEnter( SkatingState ctx )
 		{
 			// Suppress grind snap for the duration of the ride — prevents HandleGrindState
 			// from immediately pulling the skater off the wall and onto a nearby rail.
@@ -181,12 +181,12 @@ public partial class SkaterController
 				ctx.velocity += wallNormalFlat * intoWall;
 		}
 
-		public void OnExit( SkaterController ctx )
+		public void OnExit( SkatingState ctx )
 		{
 			ctx.Audio?.StopGrinding();
 		}
 
-		public void OnFixedUpdate( SkaterController ctx )
+		public void OnFixedUpdate( SkatingState ctx )
 		{
 			Vector3 wallNormal     = ctx._lastSurfaceNormal;
 			Vector3 wallNormalFlat = new Vector3( wallNormal.x, wallNormal.y, 0 ).Normal;
@@ -296,16 +296,16 @@ public partial class SkaterController
 	// ─────────────────────────────────────────────────────────────────────────────
 	private class WallPlantState : ISkaterState
 	{
-		public bool CanEnter( SkaterController ctx ) => true;
+		public bool CanEnter( SkatingState ctx ) => true;
 
-		public void OnEnter( SkaterController ctx )
+		public void OnEnter( SkatingState ctx )
 		{
 			ctx._wallPlantEnteredAt = Time.Now;
 		}
 
-		public void OnExit( SkaterController ctx ) { }
+		public void OnExit( SkatingState ctx ) { }
 
-		public void OnFixedUpdate( SkaterController ctx )
+		public void OnFixedUpdate( SkatingState ctx )
 		{
 			// Freeze in place — no gravity, no movement — until hold expires.
 			ctx.velocity = Vector3.Zero;

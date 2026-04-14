@@ -4,8 +4,8 @@ using System.Linq; // Needed for the path search
 
 namespace Gnar;
 
-// THIS is the line that fixes it. It links back to your main SkaterController.
-public partial class SkaterController : Component
+// THIS is the line that fixes it. It links back to your main SkatingState.
+public partial class SkatingState
 {
     public bool isGrinding => CurrentState == SkaterState.Grind;
     private float grindSnapHeight = 1.5f; // Distance from board to rail
@@ -77,10 +77,10 @@ public partial class SkaterController : Component
         // OnExit reads this to decide whether to carry lean state over or wipe it.
         private bool _exitedViaBail = false;
 
-        public bool CanEnter( SkaterController ctx ) => true;
+        public bool CanEnter( SkatingState ctx ) => true;
 
         // ── PHASE 2: BALANCE SETUP ────────────────────────────────────────────────
-        public void OnEnter( SkaterController ctx )
+        public void OnEnter( SkatingState ctx )
         {
             _exitedViaBail = false;
             ctx.Audio?.StopRolling();
@@ -140,10 +140,18 @@ public partial class SkaterController : Component
             // ── Reset safe-period guard ────────────────────────────────────────────
             ctx._balanceSafeTimer = 0f;
             ctx._balanceReleased  = false;
+
+            // ── Initial position snap ─────────────────────────────────────────────
+            // Snap to the nearest point on the rail immediately so that the first
+            // OnFixedUpdate frame has a valid t value. Without this, approaching from
+            // behind the rail start or far to the side produces t < 0 or t > length,
+            // which triggers the end-of-rail exit on the very first tick.
+            Vector3 entrySnap = ctx._activeRail.GetNearestPoint( ctx.GameObject.WorldPosition );
+            ctx.GameObject.WorldPosition = entrySnap + Vector3.Up * ctx.grindSnapHeight;
         }
 
         // ── PHASE 4: CONDITIONAL EXIT ─────────────────────────────────────────────
-        public void OnExit( SkaterController ctx )
+        public void OnExit( SkatingState ctx )
         {
             ctx.Audio?.StopGrinding();
             ctx._activeRail = null;
@@ -170,7 +178,7 @@ public partial class SkaterController : Component
             // carry over and seed the next OnEnter() — intentional THUG behaviour.
         }
 
-        public void OnFixedUpdate( SkaterController ctx )
+        public void OnFixedUpdate( SkatingState ctx )
         {
             // ── THUG COMPASS (Continuous Stance Correction) ──────────────────────────────
             // Grind velocity is locked to the rail, so the dot product perfectly detects

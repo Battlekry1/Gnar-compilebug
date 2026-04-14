@@ -53,7 +53,12 @@ public partial class ProceduralRail : Component, Component.ExecuteInEditor
 
         var matRail = RailMaterial ?? Material.Load( "materials/default.vmat" );
         var renderer = Components.GetOrCreate<ModelRenderer>();
-        var collider = Components.GetOrCreate<ModelCollider>();
+
+        // Remove any existing collider if collision is disabled
+        if ( !BuildCollision )
+            Components.Get<ModelCollider>()?.Destroy();
+
+        var collider = BuildCollision ? Components.GetOrCreate<ModelCollider>() : null;
         var modelBuilder = new ModelBuilder();
 
         var verts = new List<Vertex>();

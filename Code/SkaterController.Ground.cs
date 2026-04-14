@@ -3,13 +3,13 @@ using Sandbox;
 
 namespace Gnar;
 
-public partial class SkaterController
+public partial class SkatingState
 {
 	private class GroundState : ISkaterState
 	{
-		public bool CanEnter( SkaterController ctx ) => true;
+		public bool CanEnter( SkatingState ctx ) => true;
 
-		public void OnEnter( SkaterController ctx )
+		public void OnEnter( SkatingState ctx )
 		{
 			// Touching the ground ends the combo context — fully reset both balance pools.
 			// The anti-cheese system only penalises tricks within a single air combo.
@@ -28,13 +28,13 @@ public partial class SkaterController
 		}
 
 		// Seed coyote time so Air state has the forgiveness window immediately after leaving ground.
-		public void OnExit( SkaterController ctx )
+		public void OnExit( SkatingState ctx )
 		{
 			ctx.currentCoyoteTime = ctx.CoyoteTime;
 			ctx.Flags.Clear( SkaterFlag.TrackingVert );
 		}
 
-		public void OnFixedUpdate( SkaterController ctx )
+		public void OnFixedUpdate( SkatingState ctx )
 		{
 			// ── PENDING MANUAL — combo was completed while airborne, fire immediately ──
 			if ( ctx._pendingManual )

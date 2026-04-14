@@ -9,7 +9,7 @@ namespace Gnar;
 /// </summary>
 public class BalanceMeterHud : Component
 {
-	[Property] public SkaterController Controller { get; set; }
+	[Property] public GnarPlayerController Controller { get; set; }
 
 	private BalanceMeter _meter;
 
@@ -33,7 +33,13 @@ public class BalanceMeterHud : Component
 
 		// BalanceMeter is a PanelComponent — lives alongside ScreenPanel on the camera GO.
 		_meter = camera.Components.GetOrCreate<BalanceMeter>();
-		_meter.Controller = Controller;
+	}
+
+	protected override void OnUpdate()
+	{
+		if ( _meter == null ) return;
+		// Resolve SkatingState each frame — handles state transitions cleanly.
+		_meter.Controller = Controller?.CurrentState as SkatingState;
 	}
 
 	protected override void OnDestroy()
