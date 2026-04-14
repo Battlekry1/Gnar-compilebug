@@ -30,6 +30,15 @@ public sealed class QpBuilder : Component, Component.ExecuteInEditor
 	[Property, Group("Materials")] 
 	public Material WallMaterial { get; set; }
 
+	[Property, Group("Lip Rail")]
+	public bool ShowLipRail { get; set; } = true;
+
+	[Property, Group("Lip Rail"), Range( 1f, 8f )]
+	public float LipRailRadius { get; set; } = 2.5f;
+
+	[Property, Group("Lip Rail")]
+	public Material LipRailMaterial { get; set; }
+
 	private bool _building = false;
 
 	protected override void OnValidate()
@@ -193,7 +202,38 @@ public sealed class QpBuilder : Component, Component.ExecuteInEditor
 		BuildChildCollider( "Collider_Vert",   "vert",      vertVerts,   vertIndices   );
 		BuildChildCollider( "Collider_Deck",   "skateable", deckVerts,   deckIndices   );
 		BuildChildCollider( "Collider_Wall",   "wall",      wallVerts,   wallIndices   );
+
+		// Lip rail
+		BuildLipRail();
 		_building = false;
+	}
+
+	private void BuildLipRail()
+	{
+		var existing = GameObject.Children.FirstOrDefault( c => c.Name == "LipRail" );
+		existing?.Destroy();
+
+		// Always create the rail so the grind spline (RailStart/RailEnd) is always present.
+		// Visibility is controlled separately via the ModelRenderer.
+		var lipPos = new Vector3( Radius - (LipRailRadius * 0.5f), 0f, Radius + (LipRailRadius * 0.5f) );
+
+		var child = new GameObject( true, "LipRail" );
+		child.SetParent( GameObject, false );
+		child.LocalPosition = lipPos;
+		child.LocalRotation = Rotation.FromYaw( 90f ); // Forward → parent's Y axis
+
+		var rail = child.Components.Create<ProceduralRail>();
+		rail.BuildCollision = false;
+		rail.Length       = Width;
+		rail.Height       = 0f;
+		rail.Radius       = LipRailRadius;
+		rail.Sides        = 8;
+		rail.RailMaterial = LipRailMaterial;
+		rail.BuildMesh();
+
+		// Hide the mesh if ShowLipRail is off — the spline endpoints remain active for grinding.
+		var renderer = child.Components.Get<ModelRenderer>();
+		if ( renderer != null ) renderer.Enabled = ShowLipRail;
 	}
 
 	private void BuildChildCollider( string childName, string tag, List<Vertex> verts, List<int> indices )

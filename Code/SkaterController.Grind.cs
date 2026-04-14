@@ -55,8 +55,8 @@ public partial class SkaterController : Component
                 realRotation = realRotation * Rotation.FromYaw( accumulatedAirSpin );
                 accumulatedAirSpin = 0f;
 
-                // Snap skater to rail (board sits grindSnapHeight below rail centreline).
-                GameObject.WorldPosition = snapPoint + (Vector3.Up * grindSnapHeight);
+                // Level the skater upright on rail entry — strip any vert surface tilt.
+                realRotation = Rotation.FromYaw( realRotation.Yaw() );
 
                 // Kill perpendicular velocity — keep only the along-rail component.
                 velocity = _grindRailDir * Math.Abs( dot );
@@ -149,6 +149,13 @@ public partial class SkaterController : Component
             ctx._activeRail = null;
             ctx._cameFromGrind = true; // tells AirState to gate spin until stick is released
             ctx._grindSnapCooldown = 0.3f; // prevent immediate re-snap while Grind is still held
+
+            // We left a rail while upright — tell AirState we launched from flat ground.
+            // Without this, stale vert flags and groundNormal cause SimulateVertAir to
+            // re-tilt realRotation back to the vert wall angle on the very next frame.
+            ctx.groundNormal = Vector3.Up;
+            ctx.Flags.Clear( SkaterFlag.TrackingVert );
+            ctx.Flags.Clear( SkaterFlag.VertAir );
 
             if ( _exitedViaBail )
             {
