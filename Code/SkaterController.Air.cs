@@ -10,6 +10,8 @@ public partial class SkatingState
 		// True once the player has returned to a neutral stick after entering air.
 		// Prevents held balance/steer inputs from immediately spinning the board.
 		private bool _spinInputReleased = false;
+		// Active spin delay this air session — ground uses AirSpinDelay, grind uses GrindOllieSpinDelay.
+		private float _spinDelay = 0f;
 
 		public bool CanEnter( SkatingState ctx ) => true;
 
@@ -21,17 +23,21 @@ public partial class SkatingState
 			ctx.Audio?.StopRolling();
 			ctx.Audio?.StopGrinding();
 
-			// Only gate spin if we came from Grind (balance input may be held)
-			// AND the player didn't jump while already holding a steer direction.
-			// A held steer + Jump press is unambiguously intentional → allow spin immediately.
-			_spinInputReleased = !ctx._cameFromGrind || ctx._grindJumpedWithSpin;
+			// Spin gate: always allow spin without a stick-release.
+			// From grind: reset the timer so the grind-specific delay must be served first.
+			// From ground: leave the timer as-is and use the normal AirSpinDelay.
+			_spinInputReleased = true;
+			if ( ctx._cameFromGrind )
+			{
+				ctx._airSteerTimer = 0f;
+				_spinDelay = ctx.GrindOllieSpinDelay;
+			}
+			else
+			{
+				_spinDelay = ctx.AirSpinDelay;
+			}
 
-			// If the player jumped out of grind while already holding steer,
-			// pre-fill the spin delay timer so spin fires on the very first frame.
-			if ( ctx._grindJumpedWithSpin )
-				ctx._airSteerTimer = ctx.AirSpinDelay + 0.01f;
-
-			ctx._cameFromGrind      = false; // consume the flag
+			ctx._cameFromGrind       = false; // consume the flag
 			ctx._grindJumpedWithSpin = false; // consume the flag
 
 			// THE GNAR LAUNCH GUARD (mirrors THUG's VERT_AIR flag decision):
@@ -150,7 +156,7 @@ public partial class SkatingState
 
 			if ( MathF.Abs( ctx.steer ) > 0.1f )
 			{
-				if ( _spinInputReleased && ctx._airSteerTimer > ctx.AirSpinDelay )
+				if ( _spinInputReleased && ctx._airSteerTimer > _spinDelay )
 					ctx.accumulatedAirSpin += ctx.steer * 400f * Time.Delta;
 			}
 			else

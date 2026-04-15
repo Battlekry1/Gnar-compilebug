@@ -194,10 +194,22 @@ public partial class SkatingState
                 }
             }
 
-            // Jump out — direct press, no charge cycle needed.
-            if ( Input.Pressed( "Jump" ) )
+            // Jump out — fires on button release (THUG tense/release model).
+            if ( Input.Released( "Jump" ) )
             {
                 ctx.velocity += Vector3.Up * ctx.JumpForce;
+
+                // THUG: ollie_off_rail_rotate — lateral deflection based on held direction.
+                // Left/Right steers the jump off the rail by rotating both velocity and facing.
+                if ( MathF.Abs( ctx.steer ) > 0.01f )
+                {
+                    float yaw = ctx.GrindJumpAngle * MathF.Sign( ctx.steer );
+                    var lateralRot = Rotation.FromYaw( yaw );
+                    ctx.velocity     = lateralRot * ctx.velocity;
+                    ctx.realRotation = lateralRot * ctx.realRotation;
+                    ctx._grindJumpedWithSpin = true;
+                }
+
                 ctx.Audio?.PlayGrindOllie();
                 ctx.SetState( SkaterState.Air );
                 return;

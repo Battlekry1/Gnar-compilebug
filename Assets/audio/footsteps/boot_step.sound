@@ -1,0 +1,62 @@
+{
+  "UI": false,
+  "Volume": "0.4 0.8",
+  "Pitch": "0.6 1.2",
+  "Decibels": 70,
+  "SelectionMode": "Random",
+  "Sounds": [
+    "audio/footsteps/boot8.vsnd",
+    "audio/footsteps/boot1.vsnd",
+    "audio/footsteps/boot10.vsnd",
+    "audio/footsteps/boot11.vsnd",
+    "audio/footsteps/boot2.vsnd",
+    "audio/footsteps/boot3.vsnd",
+    "audio/footsteps/boot4.vsnd",
+    "audio/footsteps/boot5.vsnd",
+    "audio/footsteps/boot6.vsnd",
+    "audio/footsteps/boot7.vsnd",
+    "audio/footsteps/boot9.vsnd"
+  ],
+  "Occlusion": true,
+  "AirAbsorption": true,
+  "Transmission": true,
+  "OcclusionRadius": 64,
+  "DistanceAttenuation": true,
+  "Distance": 15000,
+  "Falloff": [
+    {
+      "x": 0,
+      "y": 1,
+      "in": 0,
+      "out": -1.8,
+      "mode": "Mirrored"
+    },
+    {
+      "x": 0.05,
+      "y": 0.22,
+      "in": 3.5,
+      "out": -3.5,
+      "mode": "Mirrored"
+    },
+    {
+      "x": 0.2,
+      "y": 0.04,
+      "in": 0.16,
+      "out": -0.16,
+      "mode": "Mirrored"
+    },
+    {
+      "x": 1,
+      "y": 0,
+      "in": 0,
+      "out": 0,
+      "mode": "Mirrored"
+    }
+  ],
+  "DefaultMixer": {
+    "Name": "unknown",
+    "Id": "00000000-0000-0000-0000-000000000000"
+  },
+  "__references": [],
+  "__version": 1
+}

@@ -215,6 +215,7 @@ The internal class is `CAnimationGraph`. All nodes live flat in `m_nodeManager.m
 | `CStateMachineAnimNode` | State machine container — outputs one active state's pose |
 | `CLookAtAnimNode` | IK look-at on a bone chain |
 | `CRootAnimNode` | Final output — must be at the end of the chain |
+| **Bone Mask** | Blends two poses by per-bone weights — `Child 1` = base, `Child 2` = overlay |
 
 ### Root canvas layout
 Nodes on the root canvas wire left-to-right into `CRootAnimNode`:
@@ -277,3 +278,12 @@ Sequence names in `CSequenceAnimNode.m_sequenceName` must **exactly match** the 
 ### OnUpdate vs OnPreRender
 - Write animgraph parameters in **`OnUpdate`**, not `OnPreRender`.
 - The animgraph evaluates between OnUpdate and render. Writing in OnPreRender causes a one-frame lag where the graph overwrites your values before they take effect.
+
+### Bone Mask node
+- Confirmed present in editor as **"Bone Mask"** — pink node.
+- Inputs: `Child 1` (base pose), `Child 2` (overlay pose).
+- Per-bone weights configured in the node's properties panel: `0.0` = use Child 1, `1.0` = use Child 2.
+- Has a blend weight input (float or bool) to control overall overlay strength.
+- If weight input only accepts float, drive it from C# with `renderer.Set("holding_board_weight", HoldingBoard ? 1f : 0f)`.
+- A weight of 0.0 is a clean passthrough — safe to leave always-connected.
+- Bone names must exactly match the skeleton in the `.vmdl` (verify in Model Viewer → Skeleton tab).

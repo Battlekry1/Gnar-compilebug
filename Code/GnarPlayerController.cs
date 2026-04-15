@@ -35,6 +35,7 @@ public sealed class GnarPlayerController : Component
 	[Property, Group("02. Air & Jumping")] public float CoyoteTime { get; set; } = 0.4f;
 	[Property, Group("02. Air & Jumping")] public float AirSpinSpeed { get; set; } = 2500f;
 	[Property, Group("02. Air & Jumping")] public float AirSpinDelay { get; set; } = 0.09f;
+	[Property, Group("02. Air & Jumping")] public float GrindOllieSpinDelay { get; set; } = 0.18f;
 
 	// ── 03. Vert & Transition ────────────────────────────────────────────────
 	[Property, Group("03. Vert & Transition")] public float SurfaceTraceDistance { get; set; } = 30f;
@@ -83,6 +84,7 @@ public sealed class GnarPlayerController : Component
 	[Property, Group("05. Grind & Balance")] public float CheeseDecayTime { get; set; } = 6f;
 	[Property, Group("05. Grind & Balance")] public float BalanceSafePeriod { get; set; } = 0.4f;
 	[Property, Group("05. Grind & Balance")] public float LeanVisualAngle { get; set; } = 20f;
+	[Property, Group("05. Grind & Balance")] public float GrindJumpAngle { get; set; } = 45f;
 
 	// ── 06. Manuals ──────────────────────────────────────────────────────────
 	[Property, Group("06. Manuals")] public float ManualBasePitch { get; set; } = 15f;
@@ -100,11 +102,23 @@ public sealed class GnarPlayerController : Component
 
 	// ── 09. Animation & IK ───────────────────────────────────────────────────
 	[Property, Group("09. Animation & IK")] public float MixamoHeightOffset { get; set; } = 0f;
+	[Property, Group("09. Animation & IK")] public string RightHandBoneName { get; set; } = "mixamorig:RightHand";
+
+	// ── 11. Walking ───────────────────────────────────────────────────
+	[Property, Group("11. Walking")] public float WalkSpeed { get; set; } = 200f;
+	[Property, Group("11. Walking")] public float RunSpeed { get; set; } = 350f;
+	[Property, Group("11. Walking")] public float WalkJumpForce { get; set; } = 300f;
+	[Property, Group("11. Walking")] public float WalkHopForce { get; set; } = 150f;
+	[Property, Group("11. Walking")] public float WalkGravity { get; set; } = 800f;
+	[Property, Group("11. Walking")] public float WalkTurnSpeed { get; set; } = 10f;
+	[Property, Group("11. Walking")] public float WalkGroundOffset { get; set; } = 1f;
+	[Property, Group("11. Walking")] public float WalkVisualOffset { get; set; } = 0f;
 
 	// ── 10. System & References ──────────────────────────────────────────────
 	[Property, Group("10. System & References")] public GameObject SkaterVisualModel { get; set; }
 	[Property, Group("10. System & References")] public GameObject BoardRig { get; set; }
 	[Property, Group("10. System & References")] public SkaterAudio Audio { get; set; }
+	[Property, Group("10. System & References")] public SkinnedModelRenderer Animator { get; set; }
 	[Property, Group("10. System & References")] public float BulletTimeScale { get; set; } = 0.2f;
 	[Property, Group("10. System & References")] public bool ShowPhysicsHull { get; set; } = false;
 
@@ -123,6 +137,16 @@ public sealed class GnarPlayerController : Component
 	{
 		// Boot into skating by default.
 		ChangeState( new SkatingState( this ) );
+
+		if ( Animator != null )
+		{
+			Animator.OnFootstepEvent += OnFootstep;
+		}
+	}
+
+	private void OnFootstep( SceneModel.FootstepEvent e )
+	{
+		Sound.Play( "boot_step", Transform.Position );
 	}
 
 	protected override void OnUpdate()

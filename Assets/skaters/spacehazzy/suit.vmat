@@ -6,12 +6,12 @@ Layer0
 
 	//---- Ambient Occlusion ----
 	g_flAmbientOcclusionDirectDiffuse "0.000"
-	TextureAmbientOcclusion "skaters/space-hazmat-rust/helmet_ao.png"
+	TextureAmbientOcclusion "skaters/spacehazzy/suit_ao.png"
 
 	//---- Color ----
 	g_flModelTintAmount "1.000"
 	g_vColorTint "[1.000000 1.000000 1.000000 0.000000]"
-	TextureColor "skaters/space-hazmat-rust/helmet_albedo.png"
+	TextureColor "skaters/spacehazzy/suit_albedo.png"
 
 	//---- Fade ----
 	g_flFadeExponent "1.000"
@@ -23,7 +23,7 @@ Layer0
 	g_flMetalness "0.000"
 
 	//---- Normal ----
-	TextureNormal "skaters/space-hazmat-rust/helmet_normal.png"
+	TextureNormal "skaters/spacehazzy/suit_normal.png"
 
 	//---- Roughness ----
 	g_flRoughnessScaleFactor "1.000"

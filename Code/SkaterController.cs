@@ -36,6 +36,7 @@ public partial class SkatingState : PlayerState
 	public float CoyoteTime                => Controller.CoyoteTime;
 	public float AirSpinSpeed              => Controller.AirSpinSpeed;
 	public float AirSpinDelay              => Controller.AirSpinDelay;
+	public float GrindOllieSpinDelay       => Controller.GrindOllieSpinDelay;
 	public float SurfaceTraceDistance      => Controller.SurfaceTraceDistance;
 	public float VertMinAngle              => Controller.VertMinAngle;
 	public float VertTraceDistance         => Controller.VertTraceDistance;
@@ -78,6 +79,7 @@ public partial class SkatingState : PlayerState
 	public float CheeseDecayTime           => Controller.CheeseDecayTime;
 	public float BalanceSafePeriod         => Controller.BalanceSafePeriod;
 	public float LeanVisualAngle           => Controller.LeanVisualAngle;
+	public float GrindJumpAngle            => Controller.GrindJumpAngle;
 	public float ManualBasePitch           => Controller.ManualBasePitch;
 	public float ComboWindow               => Controller.ComboWindow;
 	public float ManualFriction            => Controller.ManualFriction;
@@ -484,6 +486,9 @@ public partial class SkatingState : PlayerState
 		// Crouch blend + state machine switches.
 		if ( _skaterRenderer != null )
 		{
+			// Top-level SM — keep skating branch active
+			_skaterRenderer.Set( "is_offboard", false );
+
 			// State machine params
 			_skaterRenderer.Set( "is_moving", velocity.Length > 10f );
 			_skaterRenderer.Set( "is_charging", Input.Down( "Jump" ) && isGrounded );
